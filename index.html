@@ -38,6 +38,16 @@ body{font:16px/1.4 Fredoka,ui-rounded,"Segoe UI",system-ui,sans-serif;color:#fff
 .sk .how{color:#c2462f;font-weight:600}
 .cb.hint,.mb.hint{animation:hintp .9s ease-in-out infinite}@keyframes hintp{50%{box-shadow:0 0 0 6px #ffe14daa;border-color:#ffe14d}}
 .qt .nx{color:#ffe14d;font-weight:600;font-size:12px;margin-bottom:3px}
+.qt{max-width:240px!important}
+#qp{position:fixed;right:calc(env(safe-area-inset-right) + 10px);top:calc(env(safe-area-inset-top) + 56px);width:200px;background:#2a2140d9;border-radius:14px;padding:5px 8px 7px;font-size:11px;z-index:2;display:none;border:2px solid #ffffff22}
+#qp.show{display:block}#qp.flash{animation:qfl .5s 3}@keyframes qfl{50%{border-color:#ffe14d;box-shadow:0 0 0 4px #ffe14d66}}
+.qh{font-weight:700;font-size:12px;color:#ffe14d;display:flex;align-items:center;gap:4px;cursor:pointer}.qh i{margin-left:auto;font-style:normal;color:#fff;opacity:.7}.qh span{color:#fff;opacity:.6;font-weight:600}
+#qp.min #qpl{display:none}#qp.min .qh i{transform:rotate(-90deg)}
+.qq{display:flex;gap:6px;align-items:center;margin-top:5px}.qq img{width:26px;height:26px;object-fit:contain;flex:none}.qq>div{flex:1;min-width:0}.qq b{display:block;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qq small{opacity:.8;font-size:10px}.qbar{height:5px;background:#0006;border-radius:3px;overflow:hidden;margin:2px 0 1px}.qbar i{display:block;height:100%;background:linear-gradient(#ffe98a,#f1b81c)}
+.qq.rd b{color:#7dff9a}.qq.rd .qbar i{background:linear-gradient(#b6ffb0,#3fae6a)}
+#combo{position:fixed;right:calc(env(safe-area-inset-right) + 24px);top:44%;font:700 30px Fredoka,sans-serif;color:#ffe14d;text-shadow:0 3px 0 #3a2f5b,0 0 10px #ff8a3a;pointer-events:none;opacity:0;transition:opacity .25s;text-align:right;line-height:1}
+#combo small{display:block;font-size:12px;color:#fff;text-shadow:0 1px 2px #000}#combo.pop{animation:cpop .18s ease-out}@keyframes cpop{from{transform:scale(1.35)}}
 .qt{position:fixed;left:calc(env(safe-area-inset-left) + 10px);top:calc(env(safe-area-inset-top) + 82px);font-size:11px;line-height:1.35;pointer-events:none;text-shadow:0 1px 2px #000,0 0 4px #0008;max-width:210px}.qt b{color:#ffe14d}.qt .rd{color:#7dff9a}
 #ctl{display:none}
 body.touch #ctl{display:block}
@@ -83,6 +93,9 @@ body.touch #ctl{display:block}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chip{border:2px solid #d8cfb8;background:#fff;border-radius:12px;min-width:36px;height:36px;font:600 13px Fredoka,sans-serif;color:#3a2f5b;padding:0 10px}.chip.on{border-color:#ff6b5a;box-shadow:0 0 0 2px #ff6b5a}
 #emo{position:fixed;left:calc(env(safe-area-inset-left) + 12px);bottom:calc(env(safe-area-inset-bottom) + 150px);display:none;gap:4px;background:var(--pan);border-radius:16px;padding:6px;z-index:4;flex-wrap:wrap;width:250px}#emo.show{display:flex}
 #emo button{border:0;background:#ffffff18;border-radius:12px;width:44px;height:48px;padding:0;position:relative}#emo img{width:40px;height:40px}#emo small{position:absolute;right:3px;bottom:1px;font-size:9px;color:#fff}
+.mbk{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px}.mc{background:#f6efdf;border-radius:12px;padding:6px;text-align:center;border:3px solid #e6dcc4;font-size:11px;line-height:1.2}
+.mc img{height:46px;max-width:90%;object-fit:contain;display:block;margin:0 auto 3px}.mc b{display:block;font-size:12px}.mc small{display:block;opacity:.8}.mc .mi{height:46px;font:700 30px Fredoka,sans-serif;color:#cbbf9f;line-height:46px}
+.mc.unk{opacity:.6}.mc.t1{border-color:#d38b4a}.mc.t2{border-color:#b9c3d0;background:#f1f4f8}.mc.t3{border-color:#f2c14e;background:#fff6d6}
 .picks{gap:14px}.pick{background:#fff;border:3px solid #e6e0f5;border-radius:16px;padding:8px 14px 10px;display:flex;flex-direction:column;align-items:center;gap:4px;font:inherit;color:#3a2f5b;cursor:pointer}.pick:active,.pick:hover{border-color:#ffb547}
 .pv{display:block;width:96px;height:128px;background-size:864px 640px;background-position:0 0;background-repeat:no-repeat}
 #title .cr{position:absolute!important;color:#fff;z-index:3;bottom:8px;left:0;right:0;font-size:11px;opacity:.75;margin:0}
@@ -121,11 +134,14 @@ body.touch .help{display:none}
 </div>
 <div class="buffs" id="buffs"></div>
 <div class="qt" id="qt"></div>
+<div id="qp"><div class="qh" id="qph">Quests <span id="qpn"></span><i>▾</i></div><div id="qpl"></div></div>
+<div id="combo"></div>
 <div class="menu">
   <div class="gold" id="gold">0 coins</div>
   <button class="mb" data-m="daily">Daily<span class="dot" id="dydot"></span></button>
   <button class="mb" data-m="home" id="homeb">Bus</button>
   <button class="mb" data-m="bag">Bag</button>
+  <button class="mb" data-m="book">Book</button>
   <button class="mb" data-m="skills">Skills<span class="dot" id="skdot"></span></button>
   <button class="mb" data-m="stats">Stats<span class="dot" id="stdot"></span></button>
   <button class="mb" data-m="snd" id="sndb">Sound</button>
@@ -162,7 +178,7 @@ body.touch .help{display:none}
   <svg viewBox="0 0 800 200" preserveAspectRatio="none"><path d="M0 120 C120 60 220 60 330 110 S560 50 680 95 S780 100 800 90 V200 H0Z" fill="#9ad98a"/><path d="M0 150 C150 110 260 120 380 150 S620 110 800 140 V200 H0Z" fill="#7cc96f"/></svg>
   <div class="gnd"></div><span class="ch a" style="background-image:url(assets/chars/maleAdventurer.png)"></span><span class="ch s" style="background-image:url(assets/chars/femaleAdventurer.png)"></span><span class="ch z" style="background-image:url(assets/chars/zombie.png)"></span></div>
   <h1>9 to 5 <em>Heroes</em></h1>
-  <p>Campus Quarter · test build v0.8</p>
+  <p>Campus Quarter · test build v0.9</p>
   <div class="row" id="trow"></div>
   <p class="cr">Characters by Kenney.nl · Music by Komiku · both CC0</p>
 </div>
@@ -298,7 +314,7 @@ function st(){const b={atk:0,def:0,pow:0,spd:0,cha:0,vit:0};for(const k in P.eq)
  return{POW,SPD,CHA,VIT,atk:Math.round((b.atk||3)+main*.9+SPD*.3+P.lvl+buff),def:b.def,
   mhp:Math.round(40+P.lvl*10+VIT*4),mmp:Math.round(20+P.lvl*5+main),crit:.05+SPD*.002+(act?.05:0),spd:(165+SPD*.8)*(P.buff>0?1.1:1)}}
 let S;
-function save(){try{const o={};for(const k of ['g','lvl','exp','job','pow','spd','cha','vit','ap','sp','sk','gold','eq','bag','use','map','seenHelp','bossKills','hp','mp','q','talk','daily','seen','look','used','kills'])o[k]=P[k];o.seen=Date.now();o.uid=uid;localStorage.setItem('n2fh_v1',JSON.stringify(o))}catch(e){}}
+function save(){try{const o={};for(const k of ['g','lvl','exp','job','pow','spd','cha','vit','ap','sp','sk','gold','eq','bag','use','map','seenHelp','bossKills','hp','mp','q','talk','daily','seen','look','used','kills','mb'])o[k]=P[k];o.seen=Date.now();o.uid=uid;localStorage.setItem('n2fh_v1',JSON.stringify(o))}catch(e){}}
 function load(){try{const o=JSON.parse(localStorage.getItem('n2fh_v1')||'null');if(!o||!o.lvl)return null;const p=newPlayer();const u=p.use;Object.assign(p,o);p.use=Object.assign(u,o.use||{});if(o.use&&o.use.tick==null)p.use.tick=1;uid=o.uid||1000;return p}catch(e){return null}}
 
 // ---------- map ----------
@@ -338,6 +354,22 @@ function daily(ot){ensureDaily();const D=P.daily,day=D.ci%7;
  for(const t of D.todo){const ok=t.p>=t.c;h+=`<div class="td"><div><b>${todoName(t)}</b><div class="tb"><i style="width:${100*t.p/t.c}%"></i></div><small>${t.p} / ${t.c}</small></div>${t.got?'<em>✓ Done</em>':`<button class="btn${ok?' hot':' alt'}" data-a="todo" data-v="${t.id}" ${ok?'':'disabled'}>Claim</button>`}</div>`}
  if(D.todo.every(t=>t.got))h+=D.bonus?'<p><small>All done for today. Nice work!</small></p>':'<div class="row"><button class="btn hot" data-a="tbonus">Claim bonus: Basic Voucher</button></div>';
  h+=`<div class="row"><button class="btn alt" data-a="close">Back to work</button></div>`;open(h)}
+
+let hudQS='';const MICN={};
+function monIcon(t){if(MICN[t])return MICN[t];try{const sc=V.sc,key=monTex(sc,t,false);const fr=sc.textures.getFrame(key,0);const c=document.createElement('canvas');c.width=fr.cutWidth;c.height=fr.cutHeight;const g=c.getContext('2d');g.drawImage(fr.source.image,fr.cutX,fr.cutY,fr.cutWidth,fr.cutHeight,0,0,fr.cutWidth,fr.cutHeight);
+ const d=g.getImageData(0,0,c.width,c.height).data;let x0=c.width,y0=c.height,x1=0,y1=0;for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(d[(y*c.width+x)*4+3]>20){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+ if(x1<x0)return '';const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(c,-x0,-y0);return MICN[t]=o.toDataURL()}catch(e){return ''}}
+function monWhere(t){for(const k in MAPS){const m=MAPS[k];if(m.sp&&JSON.stringify(m.sp).includes('"'+t+'"'))return m.n}return ''}
+document.addEventListener('DOMContentLoaded',()=>{});
+
+// ---------- Monster Book ----------
+const BT=[[1,'Found',0],[25,'Bronze',.03],[100,'Silver',.06],[300,'Gold',.1]];
+const bookTier=n=>{let r=-1;BT.forEach((t,i)=>{if(n>=t[0])r=i});return r};
+const bookBonus=t=>{const i=bookTier((P.mb||{})[t]||0);return i>0?BT[i][2]:0};
+function bookAdd(m){P.mb=P.mb||{};const t=m.t,b=bookTier(P.mb[t]||0);P.mb[t]=(P.mb[t]||0)+1;const a=bookTier(P.mb[t]);if(a>b){const T=MT[t];if(a===0){toast(`New Monster Book card!<br><b>${T.n}</b>`,2600);sfx('rare')}else{toast(`${BT[a][1]} card: <b>${T.n}</b><br><small>+${Math.round(BT[a][2]*100)}% damage to it, forever</small>`,3200);sfx('rare')}}}
+function book(){const P_=P.mb||{},types=Object.keys(MT),got=types.filter(t=>P_[t]>0).length;
+ open(`<h2>Monster Book</h2><p>${got} of ${types.length} cards found. Defeat more of a monster to upgrade its card: Bronze at 25, Silver at 100, Gold at 300. Better cards make you stronger against that monster.</p><div class="mbk">${types.map(t=>{const n=P_[t]||0,i=bookTier(n),T=MT[t],nx=BT[i+1];
+  return i<0?`<div class="mc unk"><div class="mi">?</div><b>???</b><small>Lv ${T.l}</small></div>`:`<div class="mc t${i}"><img src="${monIcon(t)}"><b>${T.n}</b><small>Lv ${T.l} · ${n} defeated</small><small>${BT[i][1]}${i>0?' · +'+Math.round(BT[i][2]*100)+'% dmg':''}${nx?' · next at '+nx[0]:''}</small></div>`}).join('')}</div><div class="row"><button class="btn alt" data-a="close">Close</button></div>`)}
 let toastT;function toast(h,ms=2200){const t=$('#toast');t.innerHTML=h;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),ms)}
 function say(x,y,s,c='#fff',sz=16,vy=-40){V.say(x,y,s,c,sz,vy)}
 function puff(x,y,c,n=8,heart){V.puff(x,y,c,n,heart)}
@@ -392,9 +424,10 @@ document.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k;
  const off=e=>{keys[k]=false;b.classList.remove('on')};
  b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off)});
 document.addEventListener('contextmenu',e=>e.preventDefault());
+$('#qph').addEventListener('click',()=>$('#qp').classList.toggle('min'));$('#qp').style.pointerEvents='auto';
 $('#emob').addEventListener('click',e=>{e.stopPropagation();if(started&&!paused)openEmo()});$('#emo').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(b)emote(b.dataset.e)});
 document.querySelector('.menu').addEventListener('click',e=>{const m=e.target.closest('[data-m]')?.dataset.m;if(!m||!started||paused)return;
- if(m==='home'){if(mapId==='town')toast('You are already in town.');else if(!(P.use.tick>0))toast('No Bus Tickets left. Benny\'s store sells them for 30 coins.');else{P.use.tick--;toast(`Bus Ticket used. ${P.use.tick} left.`);act('home')}}if(m==='daily')daily();if(m==='bag')bag();if(m==='skills')skills();if(m==='stats')stats();if(m==='snd'){sndOn=!sndOn;$('#sndb').textContent=sndOn?'Sound':'Muted';if(!sndOn)stopMus();else if(map)musicTh(map.th)}});
+ if(m==='home'){if(mapId==='town')toast('You are already in town.');else if(!(P.use.tick>0))toast('No Bus Tickets left. Benny\'s store sells them for 30 coins.');else{P.use.tick--;toast(`Bus Ticket used. ${P.use.tick} left.`);act('home')}}if(m==='daily')daily();if(m==='book')book();if(m==='bag')bag();if(m==='skills')skills();if(m==='stats')stats();if(m==='snd'){sndOn=!sndOn;$('#sndb').textContent=sndOn?'Sound':'Muted';if(!sndOn)stopMus();else if(map)musicTh(map.th)}});
 modal.addEventListener('click',e=>{if(e.target===modal){close();return}const b=e.target.closest('[data-a]');if(!b||b.disabled)return;act(b.dataset.a,b.dataset.v)});
 
 // ---------- menus ----------
@@ -461,7 +494,7 @@ function act(a,v){if(a==='unpick'){close();$('#title').style.display='';return}
  if(a==='respawn'){close();const s=st();P.dead=0;P.inv=2.5;P.rope=null;P.hp=Math.round(s.mhp*.5);P.mp=Math.round(s.mmp*.5);enter('town',300);return}
  if(a==='jobs'){jobs();return}if(a==='shopopen'){shop();return}if(a==='talk'){talk(v);return}
  if(a==='qview'){const q=Q.find(o=>o.id===v);open(`<h2>${NPC[q.np].n}</h2><p><b>Quest: ${q.n}</b></p><p>"${q.d}"</p><p><small>Reward: ${rwd(q)}</small></p><div class="row"><button class="btn hot" data-a="qacc" data-v="${q.id}">Accept</button><button class="btn alt" data-a="talk" data-v="${q.np}">Back</button></div>`);return}
- if(a==='qacc'){P.q[v]=0;sfx('ok');close();toast(`New quest: <b>${Q.find(o=>o.id===v).n}</b>`);return}
+ if(a==='qacc'){P.q[v]=0;hudQS='';setTimeout(()=>{const e=$('#qp');e.classList.remove('min','flash');void e.offsetWidth;e.classList.add('flash')},50);sfx('ok');close();toast(`New quest: <b>${Q.find(o=>o.id===v).n}</b>`);return}
  if(a==='qdone'){const q=Q.find(o=>o.id===v);if(!qReady(q))return;P.q[v]=-1;P.gold+=q.g;for(const k in q.it||{})P.use[k]+=q.it[k];let extra='';if(q.item){const it=rollItem(P.lvl,q.item);P.bag.push(it);extra=`<br>New gear: ${itName(it)}`}
   open(`<h2>${NPC[q.np].n}</h2><p>"${q.ok}"</p><p><b>Quest complete: ${q.n}</b><br><small>${rwd(q)}</small>${extra}</p><div class="row"><button class="btn hot" data-a="close">Nice!</button></div>`);sfx('lvl');gain(q.ex);return}
  if(a==='home'){close();if(!fadeTo){fadeTo={to:'town',tx:300};fade=1;sfx('door')}return}
@@ -483,14 +516,16 @@ function shop(sold){open(`<h2>Benny · Campus Store</h2><p>"Fresh coffee! Fresh-
  <div class="row"><button class="btn alt" data-a="shopsell">Sell all common gear in my bag</button><button class="btn alt" data-a="close">Close</button></div>`)}
 
 // ---------- combat ----------
-function dmgRoll(mult,m){S=S||st();let d=S.atk*mult*R(.85,1.15),cr=Math.random()<S.crit;if(cr)d*=1.8;
+function dmgRoll(mult,m){S=S||st();let d=S.atk*mult*R(.85,1.15)*(1+(m&&m.t?bookBonus(m.t):0)),cr=Math.random()<S.crit;if(cr)d*=1.8;
  if(P.job==='waiter'&&m.T.f==='couch')d*=.8;return{d:Math.max(1,Math.round(d)),cr}}
 function missCh(m){S=S||st();const gap=m.T.l-P.lvl;return cl(.02+gap*.07-(P.spd||0)*.004,0,.75)}
 function hitM(m,mult,dir){if(m.dead)return;m.angry=7;m.rest=0;if(Math.random()<missCh(m)){say(m.x,m.y-m.T.h-8,'MISS','#cfd6ff',17);sfx('whiff');return}const {d,cr}=dmgRoll(mult,m);m.hp-=d;m.hit=.15;if(cr)todoAdd('crit');if(!m.T.boss){m.kb=dir*140}
- say(m.x,m.y-m.T.h-8,(cr?'★':'')+d,cr?'#ff4d6d':'#ffb030',cr?22:18);fxAdd({spark:1,x:m.x-dir*m.T.w*.3,y:m.y-m.T.h*.55,l:.18,cr});if(cr)shake=Math.max(shake,1.5);hitStop=Math.max(hitStop,cr?.07:.04);sfx(cr?'crit':'hit');if(m.hp<=0)kill(m)}
+ say(m.x,m.y-m.T.h-8,(cr?'★':'')+d,cr?'#ff4d6d':'#ffb030',cr?22:18);fxAdd({spark:1,x:m.x-dir*m.T.w*.3,y:m.y-m.T.h*.55,l:.18,cr});if(cr)shake=Math.max(shake,1.5);hitStop=Math.max(hitStop,cr?.07:.04);sfx(cr?'crit':'hit');P.combo=(P.comboT>0?(P.combo||0):0)+1;P.comboT=2.5;showCombo();if(m.hp<=0)kill(m)}
+function showCombo(){const e=$('#combo');if(P.combo>=3){e.innerHTML=`${P.combo} COMBO<small>+${Math.round(comboB()*100)}% EXP</small>`;e.style.opacity=1;e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}}
+const comboB=()=>Math.min(.3,Math.max(0,((P.combo||0)-2)*.02));
 function kill(m){todoAdd('kill');P.kills=(P.kills||0)+1;m.dead=1;m.dieT=.45;m.rt=m.T.boss?45:7;puff(m.x,m.y-m.T.h/2,'#fff',10);puff(m.x,m.y-m.T.h/2,'star',m.T.boss?30:7);hitStop=Math.max(hitStop,m.T.boss?.25:.06);fxAdd({ring:1,x:m.x,y:m.y-m.T.h/2,l:.3});
  for(const q of Q)if(qAct(q)&&q.t===m.t&&P.q[q.id]<q.c){P.q[q.id]++;if(P.q[q.id]===q.c)toast(`Quest ready: <b>${q.n}</b><br><small>Go back to ${NPC[q.np].n}</small>`,3500)}
- const l=m.T.l,e=mexp(l)*(m.T.boss?14:1);gain(e);
+ const l=m.T.l,e=Math.round(mexp(l)*(m.T.boss?14:1)*(1+comboB()));gain(e);bookAdd(m);
  let coins=Math.round(l*R(2,5)+2);if(P.job==='waiter'){const tip=Math.round(coins*(.3+.05*P.sk.tipper));coins+=tip;if(tip)say(m.x,m.y-m.T.h-26,'tip! +'+tip,'#ffd84a',13)}
  if(m.T.boss)coins*=8;drops.push(mkDrop(m,{k:'coin',v:coins}));
  const rl=Math.random();
@@ -506,7 +541,7 @@ function gain(e){P.exp+=e;say(P.x,P.y-80,'+'+e+' EXP','#c8f7ff',13,-30);
   if(!jingle())sfx('lvl');fxAdd({lvl:1,x:P.x,l:1.6});say(P.x,P.y-95,'LEVEL UP!','#ffe14d',28,-25);
   if(P.lvl===10&&P.job==='seeker')setTimeout(()=>toast('Level 10! Visit <b>Manager Rosa</b> in Campus Square to get a job.',4500),900);
   else toast(`Level ${P.lvl}! You got 5 stat points${P.job!=='seeker'?' and 3 skill points':''}.`)}save()}
-function hurt(dmg,from){if(P.inv>0||P.dead)return;S=st();const d=Math.max(1,Math.round(dmg*R(.9,1.1)-S.def*.5));P.hp-=d;P.inv=1;P.kt=.25;P.rope=null;shake=Math.max(shake,1.8);P.vx=(P.x<from?-1:1)*220;P.vy=-320;P.og=false;
+function hurt(dmg,from){if(P.inv>0||P.dead)return;S=st();const d=Math.max(1,Math.round(dmg*R(.9,1.1)-S.def*.5));P.hp-=d;P.inv=1;P.kt=.25;P.combo=0;P.comboT=0;$('#combo').style.opacity=0;P.rope=null;shake=Math.max(shake,1.8);P.vx=(P.x<from?-1:1)*220;P.vy=-320;P.og=false;
  say(P.x,P.y-60,d,'#ff6b8a',18);sfx('hurt');if(P.hp<=0){P.hp=0;P.dead=1;const le=Math.min(P.exp,Math.round(need(P.lvl)*.1)),lg=Math.floor(P.gold*.05);P.exp-=le;P.gold-=lg;
   setTimeout(()=>{open(`<h2>You passed out</h2><p>Too much overtime. You wake up in Campus Square. You lost ${le} EXP and dropped ${lg} coins on the way.</p><div class="row"><button class="btn hot" data-a="respawn">Back to work</button></div>`)},700)}}
 function clampHM(){S=st();P.hp=Math.min(P.hp,S.mhp);P.mp=Math.min(P.mp,S.mmp)}
@@ -557,7 +592,7 @@ function upd(dt){tAll+=dt;S=st();
  if(P.y>GY){P.y=GY;P.vy=0;P.og=true;P.plat=map.pl[0]}
  if(wasAir&&P.og&&vy0>420){for(let i=0;i<6;i++)fxAdd({x:P.x+R(-10,10),y:P.y,vx:R(-80,80),vy:R(-60,-10),l:R(.25,.45),c:'rgba(230,220,200,.9)',r:R(2,3.5)})}}
  shake=Math.max(0,shake-dt*30);P.swing=(P.swing||0)-dt;
- P.inv-=dt;P.kt=(P.kt||0)-dt;P.atkCd-=dt;P.atkT-=dt;for(const k in P.cds)P.cds[k]-=dt;if(P.buff>0)P.buff-=dt;if(P.emoT>0)P.emoT-=dt;if(P.cheerT>0)P.cheerT-=dt;if(P.spinT>0)P.spinT-=dt;
+ P.inv-=dt;P.kt=(P.kt||0)-dt;P.atkCd-=dt;P.atkT-=dt;for(const k in P.cds)P.cds[k]-=dt;if(P.buff>0)P.buff-=dt;if(P.comboT>0){P.comboT-=dt;if(P.comboT<=0){P.combo=0;$('#combo').style.opacity=0}}if(P.emoT>0)P.emoT-=dt;if(P.cheerT>0)P.cheerT-=dt;if(P.spinT>0)P.spinT-=dt;
  P.walk+=Math.abs(P.vx)*dt*.05;
  // monsters
  for(const m of mons){const T=m.T;if(m.dead){m.rt-=dt;m.dieT-=dt;if(m.rt<=0){const i=mons.indexOf(m);mons.splice(i,1);spawn(m.i)}continue}
@@ -928,7 +963,7 @@ const V={sc:null,built:null,objs:[],reg:new Map(),frame:0,ems:{},
   if(P.swing>0){const k=Math.min(1,P.swing/.18),v=P.atkV||0,sw=this.sw;sw.setVisible(true).setFlipX(P.dir<0).setAlpha(Math.min(1,k*1.4));const tx=v===1?'thrust':'swing';if(sw.texture.key!==tx)sw.setTexture(tx);
    if(v===1)sw.setPosition(P.x+P.dir*(26+(1-k)*14),P.y-26).setFlipY(false).setRotation(0);else if(v===2)sw.setPosition(P.x+P.dir*12,P.y-30).setFlipY(true).setRotation(-(1-k)*.6*P.dir);else sw.setPosition(P.x+P.dir*12,P.y-30).setFlipY(false).setRotation((1-k)*.6*P.dir)}else this.sw.setVisible(false);
   if(P.buff>0){this.glow.setVisible(true).setPosition(P.x,P.y-30).setAlpha(.22+.1*Math.sin(t*6));if(Math.random()<dt*5)this.puff(P.x+R(-14,14),P.y-R(10,50),'#ffe14d',1)}else this.glow.setVisible(false);
-  {const ns=P._ns;if(ns&&ns.x!=null&&Math.abs(ns.x-P.x)>60)this.garrow.setVisible(true).setPosition(ns.x,GY-112+Math.sin(t*5)*5);else this.garrow.setVisible(false)}
+  {const ns=P._ns,wv=sc.cameras.main.worldView;if(ns&&ns.x!=null&&Math.abs(ns.x-P.x)>60){const b=Math.sin(t*5)*5;if(ns.x<wv.x+20)this.garrow.setVisible(true).setPosition(wv.x+26+b,GY-70).setRotation(Math.PI/2);else if(ns.x>wv.right-20)this.garrow.setVisible(true).setPosition(wv.right-26-b,GY-70).setRotation(-Math.PI/2);else this.garrow.setVisible(true).setPosition(ns.x,GY-112+b).setRotation(0)}else this.garrow.setVisible(false)}
   // monsters
   const bars=this.bars;bars.clear();
   for(const m of mons){const T=m.T,r=this.ens(m,()=>this.monRec(m));
@@ -964,8 +999,9 @@ function hud(){S=st();$('#hlv').textContent='Lv '+P.lvl;$('#hjob').textContent=J
  $('#skdot').style.display=P.sp>0?'block':'none';$('#stdot').style.display=P.ap>0?'block':'none';$('#dydot').style.display=dailyReady()?'block':'none';
  const w=P.job==='waiter';[['bs1','toss','s1'],['bs2','spin','s2'],['bs3','smile','s3']].forEach(([id,k,s])=>{const b=$('#'+id);b.classList.toggle('lock',!w||!P.sk[k]);const c=b.querySelector('.cdv');const cd=P.cds[s];c.style.display=cd>0?'block':'none'});
  $('#buffs').innerHTML=P.buff>0?`<div>Smile ${Math.ceil(P.buff)}s</div>`:'';
+ {const ql=Q.filter(qAct);$('#qp').classList.toggle('show',ql.length>0&&started&&!paused);const sig=ql.map(q=>q.id+':'+P.q[q.id]).join(',');if(sig!==hudQS){hudQS=sig;$('#qpn').textContent=ql.length;$('#qpl').innerHTML=ql.map(q=>{const r=qReady(q),n=Math.min(P.q[q.id],q.c);return `<div class="qq${r?' rd':''}"><img src="${monIcon(q.t)}" alt=""><div><b>${r?'✓ ':''}${q.n}</b><div class="qbar"><i style="width:${100*n/q.c}%"></i></div><small>${r?'Return to '+NPC[q.np].n:`${MT[q.t].n} ${n}/${q.c}${monWhere(q.t)?' · '+monWhere(q.t):''}`}</small></div></div>`}).join('')}}
  {const ns=nextStep();P._ns=ns;['toss','spin','smile'].forEach((k,i)=>$('#bs'+(i+1)).classList.toggle('hint',w&&P.sk[k]>0&&!(P.used&&P.used[k])));document.querySelector('[data-m=skills]').classList.toggle('hint',w&&P.sp>0&&['toss','spin','smile'].some(k=>!P.sk[k]));
-  $('#qt').innerHTML=(ns?`<div class="nx">➜ ${ns.t}</div>`:'')+Q.filter(qAct).map(q=>qReady(q)?`<div class="rd">✓ ${q.n}: go back to ${NPC[q.np].n}</div>`:`<div><b>${q.n}</b> ${P.q[q.id]}/${q.c}</div>`).join('')}}
+  $('#qt').innerHTML=(ns?`<div class="nx">➜ ${ns.t}</div>`:'')}}
 
 // ---------- engine ----------
 let game=null;
