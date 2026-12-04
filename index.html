@@ -35,6 +35,9 @@ body{font:16px/1.4 Fredoka,ui-rounded,"Segoe UI",system-ui,sans-serif;color:#fff
 .mb .dot{position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:50%;background:var(--coral);display:none}
 .buffs{position:fixed;left:calc(env(safe-area-inset-left) + 230px);top:calc(env(safe-area-inset-top) + 10px);display:flex;gap:4px}
 .buffs div{background:var(--pan);border-radius:8px;padding:3px 7px;font-size:11px}
+.sk .how{color:#c2462f;font-weight:600}
+.cb.hint,.mb.hint{animation:hintp .9s ease-in-out infinite}@keyframes hintp{50%{box-shadow:0 0 0 6px #ffe14daa;border-color:#ffe14d}}
+.qt .nx{color:#ffe14d;font-weight:600;font-size:12px;margin-bottom:3px}
 .qt{position:fixed;left:calc(env(safe-area-inset-left) + 10px);top:calc(env(safe-area-inset-top) + 82px);font-size:11px;line-height:1.35;pointer-events:none;text-shadow:0 1px 2px #000,0 0 4px #0008;max-width:210px}.qt b{color:#ffe14d}.qt .rd{color:#7dff9a}
 #ctl{display:none}
 body.touch #ctl{display:block}
@@ -159,7 +162,7 @@ body.touch .help{display:none}
   <svg viewBox="0 0 800 200" preserveAspectRatio="none"><path d="M0 120 C120 60 220 60 330 110 S560 50 680 95 S780 100 800 90 V200 H0Z" fill="#9ad98a"/><path d="M0 150 C150 110 260 120 380 150 S620 110 800 140 V200 H0Z" fill="#7cc96f"/></svg>
   <div class="gnd"></div><span class="ch a" style="background-image:url(assets/chars/maleAdventurer.png)"></span><span class="ch s" style="background-image:url(assets/chars/femaleAdventurer.png)"></span><span class="ch z" style="background-image:url(assets/chars/zombie.png)"></span></div>
   <h1>9 to 5 <em>Heroes</em></h1>
-  <p>Campus Quarter · test build v0.7</p>
+  <p>Campus Quarter · test build v0.8</p>
   <div class="row" id="trow"></div>
   <p class="cr">Characters by Kenney.nl · Music by Komiku · both CC0</p>
 </div>
@@ -295,7 +298,7 @@ function st(){const b={atk:0,def:0,pow:0,spd:0,cha:0,vit:0};for(const k in P.eq)
  return{POW,SPD,CHA,VIT,atk:Math.round((b.atk||3)+main*.9+SPD*.3+P.lvl+buff),def:b.def,
   mhp:Math.round(40+P.lvl*10+VIT*4),mmp:Math.round(20+P.lvl*5+main),crit:.05+SPD*.002+(act?.05:0),spd:(165+SPD*.8)*(P.buff>0?1.1:1)}}
 let S;
-function save(){try{const o={};for(const k of ['g','lvl','exp','job','pow','spd','cha','vit','ap','sp','sk','gold','eq','bag','use','map','seenHelp','bossKills','hp','mp','q','talk','daily','seen','look'])o[k]=P[k];o.seen=Date.now();o.uid=uid;localStorage.setItem('n2fh_v1',JSON.stringify(o))}catch(e){}}
+function save(){try{const o={};for(const k of ['g','lvl','exp','job','pow','spd','cha','vit','ap','sp','sk','gold','eq','bag','use','map','seenHelp','bossKills','hp','mp','q','talk','daily','seen','look','used','kills'])o[k]=P[k];o.seen=Date.now();o.uid=uid;localStorage.setItem('n2fh_v1',JSON.stringify(o))}catch(e){}}
 function load(){try{const o=JSON.parse(localStorage.getItem('n2fh_v1')||'null');if(!o||!o.lvl)return null;const p=newPlayer();const u=p.use;Object.assign(p,o);p.use=Object.assign(u,o.use||{});if(o.use&&o.use.tick==null)p.use.tick=1;uid=o.uid||1000;return p}catch(e){return null}}
 
 // ---------- map ----------
@@ -409,16 +412,33 @@ function bag(){const eqh=['tool','hat','outfit','shoes'].map(s=>{const it=P.eq[s
  open(`<h2>Bag</h2><div class="eq">${eqh}</div><div class="tabs"><button class="btn ${bagTab==='gear'?'':'alt'}" data-a="tab" data-v="gear">Gear (${P.bag.length})</button><button class="btn ${bagTab==='use'?'':'alt'}" data-a="tab" data-v="use">Items</button></div>${det}${body}<div class="row"><button class="btn alt" data-a="close">Close</button></div>`)}
 function selItem(){if(!sel)return null;const [w,v]=sel.split(':');return w==='e'?P.eq[v]:P.bag[+v]}
 const sellP=it=>Math.round((GEAR[it.g].l*6+10)*(1+it.r*1.5));
+
+// ---------- guide: always show the next step ----------
+const BTN={toss:['Plate','A'],spin:['Spin','S'],smile:['Smile','D']};
+const doorX=to=>{const d=map&&map.po.find(o=>o.to===to);return d?d.x:null};
+function nextStep(){if(!P||!map)return null;const town=mapId==='town';
+ if(P.job==='seeker'){
+  if(P.lvl>=10)return town?{t:'Talk to Manager Rosa to get your first job',x:400}:{t:'Head back to Campus Square to see Manager Rosa',x:doorX('town')??doorX('lawn')};
+  if(town)return{t:'Go through the door on the right to the Quad Lawn',x:1450};
+  if(!(P.kills>0))return{t:`Walk up to a Coffee Cup Slime and ${touch?'tap Attack':'press Z'}`};
+  return{t:`Defeat monsters to reach level 10 (you're ${P.lvl})`}}
+ if(P.job==='waiter'){const learned=['toss','spin','smile'].filter(k=>P.sk[k]>0);
+  if(P.sp>0&&learned.length<3)return{t:'Open Skills and press +1 to learn a new skill'};
+  const nu=learned.find(k=>!(P.used&&P.used[k]));if(nu)return{t:`Try ${SK[nu].n}: ${touch?'tap the '+BTN[nu][0]+' button':'press '+BTN[nu][1]}`}}
+ return null}
 function skills(){const l=P.job==='waiter';
- const rows=Object.keys(SK).map(k=>{const s=SK[k],lv=P.sk[k];return `<div class="sk"><div><b>${s.n}</b> <small>Lv ${lv}/10 · ${s.t}${s.mp?` · ${s.mp} MP`:''}</small><small>${s.d(Math.max(1,lv))}</small></div><button class="btn" data-a="sk" data-v="${k}" ${l&&P.sp>0&&lv<10?'':'disabled'}>+1</button></div>`}).join('');
+ const rows=Object.keys(SK).map(k=>{const s=SK[k],lv=P.sk[k];return `<div class="sk"><div><b>${s.n}</b> <small>Lv ${lv}/10 · ${s.t}${s.mp?` · ${s.mp} MP`:''}</small><small>${s.d(Math.max(1,lv))}</small><small class="how">${BTN[k]?(lv?'▶ Use it: ':'Once learned: ')+(touch?BTN[k][0]+' button':BTN[k][1]+' key'):'Works by itself'}</small></div><button class="btn" data-a="sk" data-v="${k}" ${l&&P.sp>0&&lv<10?'':'disabled'}>+1</button></div>`}).join('');
  open(`<h2>Skills</h2><p>${l?`Skill points: <b>${P.sp}</b>. You can't max everything, so choose your style.`:'Job Seekers have no skills yet. Reach level 10 and visit Manager Rosa in Campus Square to become a Waiter.'}</p>${l?rows:'<div style="opacity:.5">'+rows+'</div>'}<div class="row"><button class="btn alt" data-a="close">Close</button></div>`)}
 function stats(){S=st();const r=[['pow','Power','Damage for Job Seekers'],['spd','Speed','Move speed and critical hits'],['cha','Charm','Damage for Waiters and Actors'],['vit','Vitality','More HP']];
  open(`<h2>Stats</h2><p>Points to spend: <b>${P.ap}</b></p><div class="st">${r.map(([k,n,d])=>`<div><b>${n}</b> <small>${d}</small></div><b>${P[k]}</b><button class="btn" data-a="ap" data-v="${k}" ${P.ap?'':'disabled'}>+1</button>`).join('')}</div>
  <p><small>Attack ${S.atk} · Defense ${S.def} · HP ${S.mhp} · MP ${S.mmp} · Critical ${Math.round(S.crit*100)}%</small></p>
- <div class="row"><button class="btn hot" data-a="auto" ${P.ap?'':'disabled'}>Auto-assign</button><button class="btn alt" data-a="close">Close</button></div>`)}
+ <div class="row"><button class="btn hot" data-a="auto" ${P.ap?'':'disabled'}>Auto-assign</button><button class="btn alt" data-a="help">How to play</button><button class="btn alt" data-a="close">Close</button></div>`)}
+function helpBox(){open(`<h2>How to play</h2><p><b>Move</b> ${touch?'with ◀ ▶ on the left. ▲ talks, opens doors and climbs ropes. ▼ drops through platforms.':'with the arrow keys. Up talks, opens doors and climbs. Down drops through platforms.'}</p><p><b>Fight</b> ${touch?'with Attack. Hold Jump to keep jumping.':'with Z. Space jumps (hold it to keep jumping).'} Monsters above your level make you miss more.</p><p><b>Skills</b> come with your first job at level 10. Learn them in Skills with +1, then use them with ${touch?'the Plate, Spin and Smile buttons':'A, S and D'}.</p><p><b>Drinks</b>: ${touch?'☕ and ⚡':'Q and W'} restore HP and MP. <b>Faces</b>: ${touch?'the ☺ button':'keys 1 to 9'}.</p><p><b>Every day</b>: open Daily for a Clock-In gift and three To-Dos.</p><div class="row"><button class="btn hot" data-a="close">Got it</button></div>`)}
 function act(a,v){if(a==='unpick'){close();$('#title').style.display='';return}
  if(a==='cr'){const [k,x]=v.split(':');if(k==='rnd'){const pick=a=>a[Math.random()*a.length|0];CL.b=pick(BODIES).b;CL.hair=pick(HAIRC)[0];CL.face=pick(Object.keys(FACES));CL.shirt=pick(SHIRTC);CL.pants=pick(PANTSC)}else CL[k]=x;const nm=CL.name;creator();sfx('ok');return}
  if(a==='crgo'){const L={...CL,name:(CL.name||'').trim()};begin(true,BODIES.find(o=>o.b===L.b).g,L);return}
+ if(a==='goskills'){skills();return}
+ if(a==='help'){helpBox();return}
  if(a==='clockin'){const D=P.daily;if(D.cl)return;const r=CLOCK[D.ci%7];giveRw(r);D.cl=1;D.ci++;sfx('rare');save();daily();toast(`Clocked in! You got <b>${rwTxt(r)}</b>.`);return}
  if(a==='todo'){const t=P.daily.todo.find(o=>o.id===v);if(!t||t.got||t.p<t.c)return;t.got=1;P.gold+=todoPay();sfx('coin');save();daily();return}
  if(a==='tbonus'){const D=P.daily;if(D.bonus||!D.todo.every(t=>t.got))return;D.bonus=1;P.use.vb=(P.use.vb||0)+1;sfx('rare');save();daily();return}
@@ -434,7 +454,7 @@ function act(a,v){if(a==='unpick'){close();$('#title').style.display='';return}
  if(a==='ap'){if(P.ap>0){P.ap--;P[v]++}stats();return}
  if(a==='auto'){const w=P.job==='waiter'?['cha','cha','cha','spd','vit']:['pow','pow','pow','pow','vit'];let i=0;while(P.ap>0){P[w[i%5]]++;P.ap--;i++}sfx('ok');stats();return}
  if(a==='job'){if(v==='waiter'&&P.lvl>=10&&P.job==='seeker'){P.job='waiter';P.sp+=3*(P.lvl-9);P.sk.toss=1;P.sp--;P.bag.push(mkItem(2,0));P.bag.push(mkItem(9,0));
-   open(`<h2>You're hired!</h2><p>Welcome to the team, Waiter. Your new skill <b>Plate Toss</b> is ready on the Plate button (or A).</p><p>Waiters get <b>tips</b>: every monster drops extra coins. And Romantic monsters sometimes fall in love with you and miss.</p><p>A Plastic Tray and a Waiter Vest are in your Bag. You have <b>${P.sp}</b> skill points to spend.</p><div class="row"><button class="btn hot" data-a="close">Let's go</button></div>`);sfx('lvl');puff(P.x,P.y-40,'#ffc83d',30)}return}
+   open(`<h2>You're hired!</h2><p>Welcome to the team, Waiter. Your new skill <b>Plate Toss</b> is ready on the Plate button (or A).</p><p>Waiters get <b>tips</b>: every monster drops extra coins. And Romantic monsters sometimes fall in love with you and miss.</p><p>A Plastic Tray and a Waiter Vest are in your Bag. You have <b>${P.sp}</b> skill points to spend: open <b>Skills</b> and press <b>+1</b>, then use each skill with its button on the right.</p><div class="row"><button class="btn hot" data-a="goskills">Open Skills</button><button class="btn alt" data-a="close">Later</button></div>`);sfx('lvl');puff(P.x,P.y-40,'#ffc83d',30)}return}
  if(a==='buy'){const u=USE[v];if(P.gold>=u.price){P.gold-=u.price;P.use[v]++;sfx('coin')}shop();return}
  if(a==='shopsell'){let g=0;P.bag=P.bag.filter(it=>{if(it.r===0){g+=sellP(it);return false}return true});P.gold+=g;if(g)sfx('coin');shop(g);return}
  if(a==='new'){begin(true);return}if(a==='cont'){begin(false);return}
@@ -468,7 +488,7 @@ function dmgRoll(mult,m){S=S||st();let d=S.atk*mult*R(.85,1.15),cr=Math.random()
 function missCh(m){S=S||st();const gap=m.T.l-P.lvl;return cl(.02+gap*.07-(P.spd||0)*.004,0,.75)}
 function hitM(m,mult,dir){if(m.dead)return;m.angry=7;m.rest=0;if(Math.random()<missCh(m)){say(m.x,m.y-m.T.h-8,'MISS','#cfd6ff',17);sfx('whiff');return}const {d,cr}=dmgRoll(mult,m);m.hp-=d;m.hit=.15;if(cr)todoAdd('crit');if(!m.T.boss){m.kb=dir*140}
  say(m.x,m.y-m.T.h-8,(cr?'★':'')+d,cr?'#ff4d6d':'#ffb030',cr?22:18);fxAdd({spark:1,x:m.x-dir*m.T.w*.3,y:m.y-m.T.h*.55,l:.18,cr});if(cr)shake=Math.max(shake,1.5);hitStop=Math.max(hitStop,cr?.07:.04);sfx(cr?'crit':'hit');if(m.hp<=0)kill(m)}
-function kill(m){todoAdd('kill');m.dead=1;m.dieT=.45;m.rt=m.T.boss?45:7;puff(m.x,m.y-m.T.h/2,'#fff',10);puff(m.x,m.y-m.T.h/2,'star',m.T.boss?30:7);hitStop=Math.max(hitStop,m.T.boss?.25:.06);fxAdd({ring:1,x:m.x,y:m.y-m.T.h/2,l:.3});
+function kill(m){todoAdd('kill');P.kills=(P.kills||0)+1;m.dead=1;m.dieT=.45;m.rt=m.T.boss?45:7;puff(m.x,m.y-m.T.h/2,'#fff',10);puff(m.x,m.y-m.T.h/2,'star',m.T.boss?30:7);hitStop=Math.max(hitStop,m.T.boss?.25:.06);fxAdd({ring:1,x:m.x,y:m.y-m.T.h/2,l:.3});
  for(const q of Q)if(qAct(q)&&q.t===m.t&&P.q[q.id]<q.c){P.q[q.id]++;if(P.q[q.id]===q.c)toast(`Quest ready: <b>${q.n}</b><br><small>Go back to ${NPC[q.np].n}</small>`,3500)}
  const l=m.T.l,e=mexp(l)*(m.T.boss?14:1);gain(e);
  let coins=Math.round(l*R(2,5)+2);if(P.job==='waiter'){const tip=Math.round(coins*(.3+.05*P.sk.tipper));coins+=tip;if(tip)say(m.x,m.y-m.T.h-26,'tip! +'+tip,'#ffd84a',13)}
@@ -494,7 +514,7 @@ function useSkill(k){const s=SK[k],lv=P.sk[k];const slot={toss:'s1',spin:'s2',sm
  if(P.job!=='waiter'){toast('Skills unlock with your first job at level 10.');return}
  if(!lv){toast(`Learn ${s.n} in the Skills menu first.`);return}
  if(P.cds[slot]>0)return;if(P.mp<s.mp){if(tAll-(P.nomp||0)>1.2){P.nomp=tAll;say(P.x,P.y-70,'Not enough MP','#9fd3ff',13)}return}
- P.mp-=s.mp;P.cds[slot]=s.cd;todoAdd('skill');P.atkT=.25;P.atkV=0;
+ P.mp-=s.mp;P.cds[slot]=s.cd;todoAdd('skill');(P.used=P.used||{})[k]=1;P.atkT=.25;P.atkV=0;
  if(k==='toss'){P.atkV=1;P.swing=0;proj.push({x:P.x+P.dir*20,y:P.y-34,vx:P.dir*620,l:.7,m:(120+12*lv)/100,pi:1+Math.floor(lv/4),hit:new Set(),r:0,toss:1});sfx('toss')}
  if(k==='spin'){P.spinT=.42;P.atkT=0;fxAdd({ring:1,x:P.x,y:P.y-26,l:.35});fxAdd({whirl:1});sfx('spin');for(const m of mons)if(!m.dead&&Math.abs(m.x-P.x)<100&&Math.abs((m.y-m.T.h/2)-(P.y-26))<70)hitM(m,(90+12*lv)/100,Math.sign(m.x-P.x)||1)}
  if(k==='smile'){P.buff=60;P.cheerT=.9;P.atkT=0;P.emo='happy';P.emoT=2;puff(P.x,P.y-40,'#ffe14d',16);puff(P.x,P.y-60,'star',18);fxAdd({bell:1});sfx('smile')}}
@@ -820,6 +840,7 @@ const V={sc:null,built:null,objs:[],reg:new Map(),frame:0,ems:{},
   bake(sc,'spark',48,48,1,24,24,()=>{cx.strokeStyle='#fff';cx.lineCap='round';cx.lineWidth=3;cx.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4+.3,r1=i%2?8:6,r2=i%2?16:22;cx.moveTo(Math.cos(a)*r1,Math.sin(a)*r1);cx.lineTo(Math.cos(a)*r2,Math.sin(a)*r2)}cx.stroke()});
   bake(sc,'glow',64,64,1,32,32,()=>{const g=cx.createRadialGradient(0,0,0,0,0,32);g.addColorStop(0,'rgba(255,255,255,.9)');g.addColorStop(1,'rgba(255,255,255,0)');cx.fillStyle=g;cx.fillRect(-32,-32,64,64)});
   bake(sc,'thrust',80,40,1,40,20,()=>{cx.lineCap='round';for(let k=0;k<3;k++){const y=(k-1)*7;cx.strokeStyle=`rgba(255,255,255,${k===1?.95:.45})`;cx.lineWidth=k===1?5:3;cx.beginPath();cx.moveTo(-30+Math.abs(y)*2,y);cx.lineTo(30-Math.abs(y),y*.4);cx.stroke()}cx.fillStyle='rgba(255,255,255,.9)';cx.beginPath();cx.moveTo(26,-6);cx.lineTo(38,0);cx.lineTo(26,6);cx.fill()});
+  bake(sc,'garrow',30,30,1,15,15,()=>{cx.fillStyle='#3a2f5b';cx.beginPath();cx.moveTo(-12,-9);cx.lineTo(12,-9);cx.lineTo(0,11);cx.closePath();cx.fill();cx.fillStyle='#ffe14d';cx.beginPath();cx.moveTo(-8,-6.5);cx.lineTo(8,-6.5);cx.lineTo(0,6.5);cx.closePath();cx.fill()});
   bake(sc,'whirl',110,110,1,55,55,()=>{cx.lineCap='round';for(const [r,w,c] of [[44,11,'rgba(70,110,170,.55)'],[44,7,'rgba(200,225,255,.95)'],[44,2.5,'#fff'],[30,5,'rgba(200,225,255,.6)']]){cx.strokeStyle=c;cx.lineWidth=w;cx.beginPath();cx.arc(0,0,r,-.3,2.4);cx.stroke()}});
   bake(sc,'swing',80,80,1,40,40,()=>{cx.lineCap='round';for(let k=0;k<3;k++){cx.strokeStyle=`rgba(255,255,255,${.25+k*.3})`;cx.lineWidth=7-k*2;cx.beginPath();cx.arc(0,0,30-k*2,-1.9,.9);cx.stroke()}});
   bake(sc,'beam',40,200,1,20,200,()=>{const g=cx.createLinearGradient(0,-200,0,0);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(255,255,255,.9)');cx.fillStyle=g;cx.beginPath();cx.moveTo(-8,-200);cx.lineTo(8,-200);cx.lineTo(18,0);cx.lineTo(-18,0);cx.fill();cx.fillStyle='rgba(255,255,255,.8)';cx.fillRect(-2,-200,4,200)});
@@ -872,6 +893,7 @@ const V={sc:null,built:null,objs:[],reg:new Map(),frame:0,ems:{},
   this.glow=this.add(sc.add.image(P.x,P.y,'glow').setTint(0xffe14d).setScale(1.1/RES,1.4/RES).setDepth(19).setVisible(false));
   const k=heroTex(sc,lookOf(P.eq,P.job));this.pl=this.add(sc.add.sprite(P.x,P.y,k,0).setOrigin(.5,hOrigin(k)).setScale(tScale(k)).setDepth(20));
   this.plTag=this.add(sc.add.image(P.x,P.y+8,'__DEFAULT').setOrigin(.5,0).setScale(1/RES).setDepth(21));this.plTagKey='';
+  this.garrow=this.add(sc.add.image(0,0,'garrow').setScale(1/RES).setDepth(42).setVisible(false));
   this.face=this.add(sc.add.image(P.x,P.y,'__DEFAULT').setDepth(20.5).setVisible(false));this.faceKey='';
   this.sw=this.add(sc.add.image(0,0,'swing').setScale(1/RES).setDepth(22).setVisible(false));
   cam.startFollow(this.pl,true,.14,1,0,30);cam.setDeadzone(40,400);cam.centerOn(P.x,WH/2);
@@ -906,6 +928,7 @@ const V={sc:null,built:null,objs:[],reg:new Map(),frame:0,ems:{},
   if(P.swing>0){const k=Math.min(1,P.swing/.18),v=P.atkV||0,sw=this.sw;sw.setVisible(true).setFlipX(P.dir<0).setAlpha(Math.min(1,k*1.4));const tx=v===1?'thrust':'swing';if(sw.texture.key!==tx)sw.setTexture(tx);
    if(v===1)sw.setPosition(P.x+P.dir*(26+(1-k)*14),P.y-26).setFlipY(false).setRotation(0);else if(v===2)sw.setPosition(P.x+P.dir*12,P.y-30).setFlipY(true).setRotation(-(1-k)*.6*P.dir);else sw.setPosition(P.x+P.dir*12,P.y-30).setFlipY(false).setRotation((1-k)*.6*P.dir)}else this.sw.setVisible(false);
   if(P.buff>0){this.glow.setVisible(true).setPosition(P.x,P.y-30).setAlpha(.22+.1*Math.sin(t*6));if(Math.random()<dt*5)this.puff(P.x+R(-14,14),P.y-R(10,50),'#ffe14d',1)}else this.glow.setVisible(false);
+  {const ns=P._ns;if(ns&&ns.x!=null&&Math.abs(ns.x-P.x)>60)this.garrow.setVisible(true).setPosition(ns.x,GY-112+Math.sin(t*5)*5);else this.garrow.setVisible(false)}
   // monsters
   const bars=this.bars;bars.clear();
   for(const m of mons){const T=m.T,r=this.ens(m,()=>this.monRec(m));
@@ -941,7 +964,8 @@ function hud(){S=st();$('#hlv').textContent='Lv '+P.lvl;$('#hjob').textContent=J
  $('#skdot').style.display=P.sp>0?'block':'none';$('#stdot').style.display=P.ap>0?'block':'none';$('#dydot').style.display=dailyReady()?'block':'none';
  const w=P.job==='waiter';[['bs1','toss','s1'],['bs2','spin','s2'],['bs3','smile','s3']].forEach(([id,k,s])=>{const b=$('#'+id);b.classList.toggle('lock',!w||!P.sk[k]);const c=b.querySelector('.cdv');const cd=P.cds[s];c.style.display=cd>0?'block':'none'});
  $('#buffs').innerHTML=P.buff>0?`<div>Smile ${Math.ceil(P.buff)}s</div>`:'';
- $('#qt').innerHTML=Q.filter(qAct).map(q=>qReady(q)?`<div class="rd">✓ ${q.n}: go back to ${NPC[q.np].n}</div>`:`<div><b>${q.n}</b> ${P.q[q.id]}/${q.c}</div>`).join('')}
+ {const ns=nextStep();P._ns=ns;['toss','spin','smile'].forEach((k,i)=>$('#bs'+(i+1)).classList.toggle('hint',w&&P.sk[k]>0&&!(P.used&&P.used[k])));document.querySelector('[data-m=skills]').classList.toggle('hint',w&&P.sp>0&&['toss','spin','smile'].some(k=>!P.sk[k]));
+  $('#qt').innerHTML=(ns?`<div class="nx">➜ ${ns.t}</div>`:'')+Q.filter(qAct).map(q=>qReady(q)?`<div class="rd">✓ ${q.n}: go back to ${NPC[q.np].n}</div>`:`<div><b>${q.n}</b> ${P.q[q.id]}/${q.c}</div>`).join('')}}
 
 // ---------- engine ----------
 let game=null;
