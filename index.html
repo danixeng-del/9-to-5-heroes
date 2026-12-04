@@ -55,6 +55,9 @@ body{font:16px/1.4 Fredoka,ui-rounded,"Segoe UI",system-ui,sans-serif;color:#fff
 #bossbar.p3 i{background:linear-gradient(#ff8a8a,#d22a2a)}#bossbar.p2 i{background:linear-gradient(#ffb36b,#e0702a)}
 .pets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pt{background:#f6efdf;border:3px solid #e6dcc4;border-radius:12px;padding:6px;text-align:center;font-size:11px;display:flex;flex-direction:column;gap:3px;align-items:center}.pt.on{border-color:#3fae6a}.pt img{width:58px;height:58px}.pt b{font-size:12px}.pt .btn{margin-top:auto;font-size:12px;padding:6px 8px}
 .achs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}.ac{background:#eee6d4;border:3px solid #ddd2b8;border-radius:12px;padding:6px;text-align:left;font:inherit;font-size:11px;opacity:.6;color:inherit}.ac.got{opacity:1;background:#fff6d6;border-color:#f2c14e;cursor:pointer}.ac.on{border-color:#3fae6a;box-shadow:0 0 0 2px #3fae6a55}.ac b{display:block;font-size:12px}.ac small{display:block}.ac i{display:block;color:#c2462f;font-style:normal;font-weight:700;margin-top:2px}
+.mmh{font-weight:700;font-size:11px;color:#ffe14d;display:flex;gap:4px;cursor:pointer;padding:0 2px 3px}.mmh i{margin-left:auto;font-style:normal;color:#fff;opacity:.7}
+#mm{position:fixed;right:calc(env(safe-area-inset-right) + 10px);top:calc(env(safe-area-inset-top) + 56px);width:200px;background:#1d1830e0;border-radius:12px;padding:4px 6px 6px;z-index:2;border:2px solid #ffffff22;display:none}
+#mm.show{display:block}#mm canvas{display:block;width:100%;border-radius:6px;background:#0005}#mm.min canvas{display:none}#mm.min .mmh i{transform:rotate(-90deg)}
 #combo{position:fixed;right:calc(env(safe-area-inset-right) + 24px);top:44%;font:700 30px Fredoka,sans-serif;color:#ffe14d;text-shadow:0 3px 0 #3a2f5b,0 0 10px #ff8a3a;pointer-events:none;opacity:0;transition:opacity .25s;text-align:right;line-height:1}
 #combo small{display:block;font-size:12px;color:#fff;text-shadow:0 1px 2px #000}#combo.pop{animation:cpop .18s ease-out}@keyframes cpop{from{transform:scale(1.35)}}
 .qt{position:fixed;left:calc(env(safe-area-inset-left) + 10px);top:calc(env(safe-area-inset-top) + 82px);font-size:11px;line-height:1.35;pointer-events:none;text-shadow:0 1px 2px #000,0 0 4px #0008;max-width:210px}.qt b{color:#ffe14d}.qt .rd{color:#7dff9a}
@@ -144,6 +147,7 @@ body.touch .help{display:none}
 </div>
 <div class="buffs" id="buffs"></div>
 <div class="qt" id="qt"></div><div id="evt"></div>
+<div id="mm"><div class="mmh" id="mmh"><span id="mmn">Map</span><i>▾</i></div><canvas id="mmc"></canvas></div>
 <div id="qp"><div class="qh" id="qph">Quests <span id="qpn"></span><i>▾</i></div><div id="qpl"></div></div>
 <div id="combo"></div>
 <div class="menu">
@@ -188,7 +192,7 @@ body.touch .help{display:none}
   <svg viewBox="0 0 800 200" preserveAspectRatio="none"><path d="M0 120 C120 60 220 60 330 110 S560 50 680 95 S780 100 800 90 V200 H0Z" fill="#9ad98a"/><path d="M0 150 C150 110 260 120 380 150 S620 110 800 140 V200 H0Z" fill="#7cc96f"/></svg>
   <div class="gnd"></div><span class="ch a" style="background-image:url(assets/chars/maleAdventurer.png)"></span><span class="ch s" style="background-image:url(assets/chars/femaleAdventurer.png)"></span><span class="ch z" style="background-image:url(assets/chars/zombie.png)"></span></div>
   <h1>9 to 5 <em>Heroes</em></h1>
-  <p>Campus Quarter · test build v1.0</p>
+  <p>Campus Quarter · test build v1.1</p>
   <div class="row" id="trow"></div>
   <p class="cr">Characters by Kenney.nl · Music by Komiku · both CC0</p>
 </div>
@@ -256,11 +260,12 @@ const RAR=[{n:'Common',c:'#8a8a8a',m:1,sl:5,b:0},{n:'Rare',c:'#2f86e8',m:1.15,sl
 const VOU={vb:{n:'Basic Voucher',p:1,b:1},vp:{n:'Premium Voucher',p:.6,b:3},vg:{n:'Golden Voucher',p:.15,b:7}};
 const USE={pot1:{n:'Coffee',d:'Restores 60 HP',price:15},pot2:{n:'Energy Drink',d:'Restores 40 MP',price:20},vb:{n:'Basic Voucher',d:'100% chance, +1'},vp:{n:'Premium Voucher',d:'60% chance, +3'},vg:{n:'Golden Voucher',d:'15% chance, +7'},tick:{n:'Bus Ticket',d:'Rides you back to Campus Square',price:30},orn:{n:'Ornament',d:'Festival drop. Bring 10 to Gus for a gift'}};
 const SK={
- toss:{n:'Plate Toss',t:'active',mp:3,cd:.42,d:l=>`Throw a plate for ${120+12*l}% damage. Hits up to ${1+Math.floor(l/4)} monsters.`},
- spin:{n:'Tray Spin',t:'active',mp:9,cd:1.3,d:l=>`Spin your tray and hit every monster near you for ${90+12*l}% damage.`},
- smile:{n:'Service with a Smile',t:'buff',mp:14,cd:2,d:l=>`For 60 seconds: +${2*l} attack and 10% faster.`},
- tipper:{n:'Big Tipper',t:'passive',d:l=>`+${5*l}% coins from every monster.`}
+ toss:{n:'Plate Toss',t:'active',mp:4,cd:.7,d:l=>`Throw a plate for ${tossDmg(l)}% damage, range ${tossRange(l)}. Hits ${tossPi(l)} monster${tossPi(l)>1?'s':''}${l<10?` (${l<6?'2 at level 6':'3 at level 10'})`:''}.`},
+ spin:{n:'Tray Spin',t:'active',mp:10,cd:1.7,d:l=>`Spin your tray and hit every monster near you for ${spinDmg(l)}% damage.`},
+ smile:{n:'Service with a Smile',t:'buff',mp:14,cd:2,d:l=>`For 60 seconds: +${l} attack and 10% faster.`},
+ tipper:{n:'Big Tipper',t:'passive',d:l=>`+${3*l}% coins from every monster.`}
 };
+const tossDmg=l=>105+5*l,tossPi=l=>l>=10?3:l>=6?2:1,tossRange=l=>200+6*l,spinDmg=l=>80+5*l;
 const JOBN={seeker:'Job Seeker',waiter:'Waiter'};
 const MAPS={
  pq:{n:'Snowball Rush',lv:'Party Quest · 60 seconds',w:1500,th:'town',pl:[{x:180,y:235,w:320},{x:600,y:170,w:300},{x:1000,y:235,w:320}],po:[{x:40,to:'town',tx:2460,lb:'Give up'}],np:[],ro:[[340,235,320],[750,170,320],[1160,235,320]],sp:[],deco:[['lamp',150],['tree',750],['lamp',1350],['snowman',1250]]},
@@ -329,7 +334,7 @@ function body(){return Object.assign(P,{x:200,y:GY,vx:0,vy:0,dir:1,og:true,inv:0
 function st(){const b={atk:0,def:0,pow:0,spd:0,cha:0,vit:0};for(const k in P.eq){const it=P.eq[k];if(!it)continue;const g=GEAR[it.g];
   if(g.s==='tool')b.atk+=(it.atk||0)+it.up;else b.def+=(it.def||0)+it.up;b.pow+=it.pow;b.spd+=it.spd;b.cha+=it.cha;b.vit+=it.vit}
  const POW=P.pow+b.pow,SPD=P.spd+b.spd,CHA=P.cha+b.cha,VIT=P.vit+b.vit,act=P.job==='waiter';
- const main=act?CHA:POW;const buff=P.buff>0?2*P.sk.smile:0;
+ const main=act?CHA:POW;const buff=P.buff>0?P.sk.smile:0;
  return{POW,SPD,CHA,VIT,atk:Math.round((b.atk||3)+main*.9+SPD*.3+P.lvl+buff),def:b.def,
   mhp:Math.round(40+P.lvl*10+VIT*4),mmp:Math.round(20+P.lvl*5+main),crit:.05+SPD*.002+(act?.05:0),spd:(165+SPD*.8)*(P.buff>0?1.1:1)}}
 let S;
@@ -446,6 +451,22 @@ function giftOpen(){if((P.use.orn||0)<10){toast('You need 10 Ornaments.');return
 // ---------- boss alarm ----------
 function warnSnd(){if(!sndOn)return;try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;for(let i=0;i<4;i++){const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.setValueAtTime(i%2?440:660,t+i*.28);g.gain.setValueAtTime(.0001,t+i*.28);g.gain.exponentialRampToValueAtTime(.06,t+i*.28+.02);g.gain.exponentialRampToValueAtTime(.0001,t+i*.28+.25);o.connect(g);g.connect(AC.destination);o.start(t+i*.28);o.stop(t+i*.28+.27)}}catch(e){}}
 function bossWarn(txt,sub){const w=$('#warn');w.innerHTML=`<b>⚠ ${txt}</b><small>${sub}</small>`;w.classList.remove('on');void w.offsetWidth;w.classList.add('on');warnSnd()}
+
+// ---------- mini map ----------
+let mmKey='';
+function miniMap(){const box=$('#mm');const on=started&&!paused&&!!map;box.classList.toggle('show',on);if(!on)return;
+ const qp=$('#qp');qp.style.top=(box.getBoundingClientRect().bottom+6)+'px';if(box.classList.contains('min'))return;
+ const c=$('#mmc'),up=map.up||0,W=188,sx=W/map.w,sy=Math.min(sx*2.4,62/(WH+up-120)),top=-up+40,H=Math.round((GY-top+12)*sy)+6;
+ if(mmKey!==mapId){mmKey=mapId;$('#mmn').textContent=map.n;c.width=W*2;c.height=H*2;c.style.height=H+'px'}
+ const g=c.getContext('2d');g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,W,H);const X=x=>x*sx,Y=y=>(y-top)*sy+3;
+ g.lineCap='round';
+ for(const r of map.ro){g.strokeStyle='#c8a46a';g.lineWidth=1.2;g.beginPath();g.moveTo(X(r.x),Y(r.t));g.lineTo(X(r.x),Y(r.b));g.stroke()}
+ for(const pl of map.pl){g.strokeStyle=pl.gr?'#9fd08a':'#e8dcc0';g.lineWidth=pl.gr?2.5:2;g.beginPath();g.moveTo(X(pl.x)+1,Y(pl.y));g.lineTo(X(pl.x+pl.w)-1,Y(pl.y));g.stroke()}
+ for(const d of map.po){g.fillStyle='#7ad0ff';g.beginPath();g.arc(X(d.x),Y(GY)-4,3,0,7);g.fill()}
+ for(const n of map.np){g.fillStyle='#7dff9a';g.beginPath();g.arc(X(n.x),Y(GY)-4,2.4,0,7);g.fill()}
+ for(const m of mons){if(m.dead)continue;g.fillStyle=m.T.boss?'#ff4a6a':'#ff8a5a';g.beginPath();g.arc(X(m.x),Y(m.y)-3,m.T.boss?3.4:1.9,0,7);g.fill()}
+ if(P.pet&&PET.map===mapId){g.fillStyle='#ffd0f0';g.beginPath();g.arc(X(PET.x),Y(PET.y)-3,1.6,0,7);g.fill()}
+ g.fillStyle='#ffe14d';g.strokeStyle='#3a2f5b';g.lineWidth=1;g.beginPath();g.arc(X(P.x),Y(P.y)-3,3.4,0,7);g.fill();g.stroke()}
 let toastT;function toast(h,ms=2200){const t=$('#toast');t.innerHTML=h;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),ms)}
 function say(x,y,s,c='#fff',sz=16,vy=-40){V.say(x,y,s,c,sz,vy)}
 function puff(x,y,c,n=8,heart){V.puff(x,y,c,n,heart)}
@@ -501,6 +522,7 @@ document.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k;
  const off=e=>{keys[k]=false;b.classList.remove('on')};
  b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off)});
 document.addEventListener('contextmenu',e=>e.preventDefault());
+$('#mmh').addEventListener('click',()=>{$('#mm').classList.toggle('min');mmKey=''});$('#mm').style.pointerEvents='auto';
 $('#qph').addEventListener('click',()=>$('#qp').classList.toggle('min'));$('#qp').style.pointerEvents='auto';
 $('#emob').addEventListener('click',e=>{e.stopPropagation();if(started&&!paused)openEmo()});$('#emo').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(b)emote(b.dataset.e)});
 document.querySelector('.menu').addEventListener('click',e=>{const m=e.target.closest('[data-m]')?.dataset.m;if(!m||!started||paused)return;
@@ -618,7 +640,7 @@ const comboB=()=>Math.min(.3,Math.max(0,((P.combo||0)-2)*.02));
 function kill(m){todoAdd('kill');P.kills=(P.kills||0)+1;m.dead=1;m.dieT=.45;m.rt=m.T.boss?45:mapId==='pq'?1.3:7;if(PQ&&mapId==='pq')PQ.k++;puff(m.x,m.y-m.T.h/2,'#fff',10);puff(m.x,m.y-m.T.h/2,'star',m.T.boss?30:7);hitStop=Math.max(hitStop,m.T.boss?.25:.06);fxAdd({ring:1,x:m.x,y:m.y-m.T.h/2,l:.3});
  for(const q of Q)if(qAct(q)&&q.t===m.t&&P.q[q.id]<q.c){P.q[q.id]++;if(P.q[q.id]===q.c)toast(`Quest ready: <b>${q.n}</b><br><small>Go back to ${NPC[q.np].n}</small>`,3500)}
  const l=m.T.l,e=Math.round(mexp(l)*(m.T.boss?14:1)*(1+comboB())*expMul());gain(e);bookAdd(m);
- let coins=Math.round(l*R(2,5)+2);if(P.job==='waiter'){const tip=Math.round(coins*(.3+.05*P.sk.tipper));coins+=tip;if(tip)say(m.x,m.y-m.T.h-26,'tip! +'+tip,'#ffd84a',13)}
+ let coins=Math.round(l*R(2,5)+2);if(P.job==='waiter'){const tip=Math.round(coins*(.3+.03*P.sk.tipper));coins+=tip;if(tip)say(m.x,m.y-m.T.h-26,'tip! +'+tip,'#ffd84a',13)}
  if(m.T.boss)coins*=8;coins*=dropMul();drops.push(mkDrop(m,{k:'coin',v:coins}));if(EVT().fest&&Math.random()<(m.T.boss?1:.1*dropMul()))drops.push(mkDrop(m,{k:'use',v:'orn'}));
  const rl=Math.random();
  if(m.T.boss){drops.push(mkDrop(m,{k:'use',v:'vg'}));drops.push(mkDrop(m,{k:'item',v:rollItem(l,2)}));P.bossKills++}
@@ -642,10 +664,10 @@ function useSkill(k){const s=SK[k],lv=P.sk[k];const slot={toss:'s1',spin:'s2',sm
  if(!lv){toast(`Learn ${s.n} in the Skills menu first.`);return}
  if(P.cds[slot]>0)return;if(P.mp<s.mp){if(tAll-(P.nomp||0)>1.2){P.nomp=tAll;say(P.x,P.y-70,'Not enough MP','#9fd3ff',13)}return}
  P.mp-=s.mp;P.cds[slot]=s.cd;todoAdd('skill');(P.used=P.used||{})[k]=1;P.atkT=.25;P.atkV=0;
- if(k==='toss'){P.atkV=1;P.swing=0;proj.push({x:P.x+P.dir*20,y:P.y-34,vx:P.dir*620,l:.7,m:(120+12*lv)/100,pi:1+Math.floor(lv/4),hit:new Set(),r:0,toss:1});sfx('toss')}
- if(k==='spin'){P.spinT=.42;P.atkT=0;fxAdd({ring:1,x:P.x,y:P.y-26,l:.35});fxAdd({whirl:1});sfx('spin');for(const m of mons)if(!m.dead&&Math.abs(m.x-P.x)<100&&Math.abs((m.y-m.T.h/2)-(P.y-26))<70)hitM(m,(90+12*lv)/100,Math.sign(m.x-P.x)||1)}
+ if(k==='toss'){P.atkV=1;P.swing=0;proj.push({x:P.x+P.dir*20,y:P.y-34,vx:P.dir*520,l:tossRange(lv)/520,l0:tossRange(lv)/520,m:tossDmg(lv)/100,pi:tossPi(lv),hit:new Set(),r:0,toss:1});sfx('toss')}
+ if(k==='spin'){P.spinT=.42;P.atkT=0;fxAdd({ring:1,x:P.x,y:P.y-26,l:.35});fxAdd({whirl:1});sfx('spin');for(const m of mons)if(!m.dead&&Math.abs(m.x-P.x)<100&&Math.abs((m.y-m.T.h/2)-(P.y-26))<70)hitM(m,spinDmg(lv)/100,Math.sign(m.x-P.x)||1)}
  if(k==='smile'){P.buff=60;P.cheerT=.9;P.atkT=0;P.emo='happy';P.emoT=2;puff(P.x,P.y-40,'#ffe14d',16);puff(P.x,P.y-60,'star',18);fxAdd({bell:1});sfx('smile')}}
-const WSPD={fast:{n:'Fast',cd:.32,m:.85,an:1.3},normal:{n:'Normal',cd:.42,m:1,an:1},slow:{n:'Slow',cd:.6,m:1.45,an:.75}};
+const WSPD={fast:{n:'Fast',cd:.5,m:.85,an:1.15},normal:{n:'Normal',cd:.64,m:1,an:.9},slow:{n:'Slow',cd:.88,m:1.4,an:.7}};
 const wSpd=()=>WSPD[(P.eq.tool&&GEAR[P.eq.tool.g].w)||'normal'];
 function basic(){if(P.atkCd>0)return;const W=wSpd();P.atkCd=W.cd;P.atkT=.22/W.an;P.swing=.18/W.an;P.atkV=((P.atkV||0)+1+(Math.random()<.5?1:0))%3;const rx=P.x+P.dir*28;let n=0;
  for(const m of mons){if(m.dead)continue;if(Math.abs(m.x-rx)<34+m.T.w/2&&P.y-m.y<70&&m.y-m.T.h-P.y<10){hitM(m,W.m,P.dir);if(++n>=1)break}}
@@ -1127,7 +1149,7 @@ const V={sc:null,built:null,objs:[],reg:new Map(),frame:0,ems:{},
   for(const d of drops){const r=this.ens(d,()=>{const k=d.k==='item'?'d_item_'+d.v.g+'_'+d.v.r:'d_'+d.k+(d.k==='use'?d.v:'');bake(sc,k,30,30,1,15,15,()=>dropArt(d.k,d.k==='item'?[GEAR[d.v.g].s,d.v.r,d.v.g]:d.v));
     const o=[sc.add.image(d.x,d.y,k).setScale(1/RES).setDepth(8)];if(d.k==='item'){o.unshift(sc.add.image(d.x,d.y,'glow').setTint(hexN(RAR[d.v.r].c)).setScale(.5/RES).setDepth(7));if(d.v.r>0){const bm=sc.add.image(d.x,d.y,'beam').setOrigin(.5,1).setTint(hexN(RAR[d.v.r].c)).setScale((.25+.08*d.v.r)/RES,(.35+.15*d.v.r)/RES).setDepth(7).setAlpha(.6);bm.isBeam=1;o.push(bm);if(!d.sp){d.sp=1;sfx('rare')}}}return{objs:o}});
    const y=d.y-7+Math.sin(t*4+d.x)*2;r.objs.forEach((o,i)=>{if(o.isBeam){o.setPosition(d.x,d.y+2).setAlpha(.45+.2*Math.sin(t*3));return}o.setPosition(d.x,y);if(i===0&&r.objs.length>1)o.setAlpha(.45+.25*Math.sin(t*5))})}
-  for(const q of proj){const r=this.ens(q,()=>({objs:[sc.add.image(q.x,q.y,'plate').setScale(1/RES).setDepth(25)]}));r.objs[0].setPosition(q.x,q.y).setRotation(q.r).setScale(1.3/RES);if(q.toss&&Math.random()<.7)this.puff(q.x-Math.sign(q.vx)*8,q.y,'#dbe7f2',1)}
+  for(const q of proj){const r=this.ens(q,()=>({objs:[sc.add.image(q.x,q.y,'plate').setScale(1/RES).setDepth(25)]}));{const k=q.l0?q.l/q.l0:1;r.objs[0].setPosition(q.x,q.y+(k<.3?(.3-k)*60:0)).setRotation(q.r).setScale(1.3/RES).setAlpha(k<.25?k*4:1)}if(q.toss&&Math.random()<.7)this.puff(q.x-Math.sign(q.vx)*8,q.y,'#dbe7f2',1)}
   for(const q of eproj){const r=this.ens(q,()=>({objs:[sc.add.image(q.x,q.y,'slip').setScale(1/RES).setDepth(25)]}));r.objs[0].setPosition(q.x,q.y).setRotation(t*8)}
   for(const [e,r] of this.reg)if(r.seen!==this.frame){r.objs.forEach(o=>o.destroy());this.reg.delete(e)}
   // npc markers and prompts
@@ -1141,7 +1163,7 @@ const V={sc:null,built:null,objs:[],reg:new Map(),frame:0,ems:{},
 let hudT=0;
 
 // ---------- hud ----------
-function hud(){S=st();{const h=evtChips();if(h!==hud.ev){hud.ev=h;$('#evt').innerHTML=h}}{const e=$('#pqt');if(PQ&&mapId==='pq'){e.style.display='block';e.textContent=`⏱ ${Math.ceil(PQ.t)}s · ${PQ.k} defeated`;e.classList.toggle('low',PQ.t<10)}else e.style.display='none'}achCheck();$('#hlv').textContent='Lv '+P.lvl;$('#hjob').textContent=JOBN[P.job];
+function hud(){S=st();miniMap();{const h=evtChips();if(h!==hud.ev){hud.ev=h;$('#evt').innerHTML=h}}{const e=$('#pqt');if(PQ&&mapId==='pq'){e.style.display='block';e.textContent=`⏱ ${Math.ceil(PQ.t)}s · ${PQ.k} defeated`;e.classList.toggle('low',PQ.t<10)}else e.style.display='none'}achCheck();$('#hlv').textContent='Lv '+P.lvl;$('#hjob').textContent=JOBN[P.job];
  $('#hpb').style.width=(100*P.hp/S.mhp)+'%';$('#hpt').textContent=`HP ${Math.ceil(P.hp)} / ${S.mhp}`;
  $('#mpb').style.width=(100*P.mp/S.mmp)+'%';$('#mpt').textContent=`MP ${Math.ceil(P.mp)} / ${S.mmp}`;
  const n=need(P.lvl);$('#expb').style.width=(100*P.exp/n)+'%';$('#expt').textContent=`EXP ${P.exp} / ${n} (${(100*P.exp/n).toFixed(1)}%)`;
