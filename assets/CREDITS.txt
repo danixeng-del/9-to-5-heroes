@@ -1,0 +1,17 @@
+9 to 5 Heroes: third-party assets
+
+Character art: "Toon Characters 1" by Kenney (www.kenney.nl), CC0 1.0 (public domain).
+  The sprite sheets in assets/chars/ are unchanged copies; the game recolors them and adds hats,
+  tools and accessories at runtime.
+
+Music by Komiku, CC0 1.0 (public domain), from the Free Music Archive (freemusicarchive.org/music/Komiku):
+  title.mp3    "Opening !"                          (Poupi's incredible adventures !)
+  town.mp3     "The weekly fair"                    (Poupi's incredible adventures !)
+  lawn.mp3     "Travel to the Horizon"              (Poupi's incredible adventures !)
+  library.mp3  "A maze that smells fruits"          (Captain Glouglou's Incredible Week Soundtrack)
+  dorm.mp3     "Road 1 Chill"                       (Helice Awesome Dance Adventure !!)
+  boss.mp3     "Boss 4 : Cobblestone in their face" (ULTRA PERSON VOL3)
+  win.mp3      "Trop la win"                        (It's time for adventure !)
+  Tracks were trimmed and loudness-normalized.
+
+Neither license requires credit; we credit them anyway. Thank you, Kenney and Komiku!
