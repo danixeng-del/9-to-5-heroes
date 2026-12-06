@@ -50,6 +50,14 @@ body{font:16px/1.4 Fredoka,ui-rounded,"Segoe UI",system-ui,sans-serif;color:#fff
 #evt{position:fixed;left:calc(env(safe-area-inset-left) + 10px);top:calc(env(safe-area-inset-top) + 118px);max-width:250px;pointer-events:none;z-index:1}
 #warn{position:fixed;left:0;right:0;top:34%;text-align:center;pointer-events:none;opacity:0;z-index:5;background:linear-gradient(90deg,transparent,#b0202ae6 18%,#b0202ae6 82%,transparent);padding:8px 0;color:#fff}
 #warn b{display:block;font:700 26px Fredoka,sans-serif;letter-spacing:1px;text-shadow:0 2px 0 #5a0a10}#warn small{font-size:13px;font-weight:600}
+#bcard{position:fixed;left:0;right:0;top:58%;pointer-events:none;opacity:0;z-index:5;padding:10px 0 10px 8%;background:linear-gradient(90deg,#1a1030f0 0%,#1a1030e0 55%,transparent);color:#fff}
+#bcard small{display:block;font:700 12px Fredoka,sans-serif;letter-spacing:2px;color:#ff8a8a;text-transform:uppercase}#bcard b{display:block;font:700 30px Fredoka,sans-serif;text-transform:uppercase;letter-spacing:1px;text-shadow:0 3px 0 #000}#bcard i{font-size:14px;color:#ffe9a8}
+#bcard.on{animation:bcd 2.4s ease-out}@keyframes bcd{0%{opacity:0;transform:translateX(-60%)}15%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
+#callout{position:fixed;left:0;right:0;top:30%;text-align:center;pointer-events:none;opacity:0;z-index:5;color:#ffe14d}
+#callout b{display:block;font:700 40px Fredoka,sans-serif;letter-spacing:1px;-webkit-text-stroke:2px #3a1d40;text-shadow:0 4px 0 #3a1d40}#callout small{font:700 14px Fredoka,sans-serif;color:#fff;text-shadow:0 2px 0 #3a1d40}
+#callout.on{animation:cll 1.6s ease-out}@keyframes cll{0%{opacity:0;transform:scale(2.2) rotate(-6deg)}12%{opacity:1;transform:scale(1) rotate(-3deg)}75%{opacity:1;transform:scale(1.05) rotate(-3deg)}100%{opacity:0;transform:scale(.9) translateY(-20px)}}
+.comic img{display:block;width:100%;max-height:52vh;object-fit:contain;border:4px solid #2a1d2e;border-radius:10px;box-shadow:4px 4px 0 #2a1d2e;background:#fff}.comic .cap{font:700 17px Fredoka,sans-serif;margin:12px 0 6px;text-align:center}.comic .dots{text-align:center}.comic .dots i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#d8cfe6;margin:0 3px}.comic .dots i.on{background:#ff6b6b}
+.memo{display:flex;gap:12px;align-items:center;background:#fffbea;border:2px dashed #d8c58a;border-radius:10px;padding:10px}.memo img{width:110px;flex:none}.memo p{margin:6px 0}
 #warn.on{animation:wrn 2.8s ease-out}@keyframes wrn{0%{opacity:0;transform:scaleY(.2)}8%{opacity:1;transform:none}20%,40%,60%{opacity:1}30%,50%{opacity:.55}85%{opacity:1}100%{opacity:0}}
 #pqt{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 56px);background:#2f9fd6ee;color:#fff;border-radius:12px;padding:4px 14px;font:700 17px Fredoka,sans-serif;display:none;border:2px solid #fff;pointer-events:none;z-index:2}#pqt.low{background:#d23a3aee}
 #bossbar.p3 i{background:linear-gradient(#ff8a8a,#d22a2a)}#bossbar.p2 i{background:linear-gradient(#ffb36b,#e0702a)}
@@ -177,7 +185,7 @@ body.touch .help{display:none}
 <body>
 <div id="game"></div>
 <div id="fade"></div>
-<div id="warn"></div><div id="pqt"></div>
+<div id="warn"></div><div id="bcard"></div><div id="callout"></div><div id="pqt"></div>
 <div id="bossbar"><span>Lv 15 · The Dean of Detention</span><div><i id="bossb"></i></div></div>
 
 <div class="hud">
@@ -393,20 +401,20 @@ function st(){const b={atk:0,def:0,pow:0,spd:0,cha:0,vit:0};for(const k in P.eq)
  const POW=P.pow+b.pow,SPD=P.spd+b.spd,CHA=P.cha+b.cha,VIT=P.vit+b.vit,act=P.job==='waiter',spo=P.job==='sport';
  const main=act?CHA:POW;const buff=P.buff>0&&act?P.sk.smile:0,pmp=P.buff>0&&spo?P.sk.pump:0;
  return{POW,SPD,CHA,VIT,atk:Math.round(((b.atk||3)+main*.9+SPD*.3+P.lvl+buff)*(1+.02*pmp)),def:b.def+2*pmp,
-  mhp:Math.round((40+P.lvl*10+VIT*4)*(spo?1.1+.03*P.sk.wind:1)),mmp:Math.round((20+P.lvl*5+main)*(spo?.85:1)),crit:.05+SPD*.002+(act?.05:0),spd:(165+SPD*.8)*(buff?1.1:1)}}
+  mhp:Math.round((40+P.lvl*10+VIT*4)*(spo?1.1+.03*P.sk.wind:1)),mmp:Math.round((20+P.lvl*5+main)*(spo?.85:1)),crit:.05+SPD*.002+(act?.05:0),spd:(165+SPD*.8)*(buff?1.1:1)*(P.slow>0?.55:1)}}
 let S;
-function save(){try{const o={};for(const k of ['g','lvl','exp','job','pow','spd','cha','vit','ap','sp','sk','gold','eq','bag','use','map','seenHelp','bossKills','hp','mp','q','talk','daily','seen','look','used','kills','mb','pets','pet','ach','title','cocoaD','cocoaT','pqD','pqBest','gifts','maxCombo'])o[k]=P[k];o.seen=Date.now();o.uid=uid;localStorage.setItem('n2fh_v1',JSON.stringify(o))}catch(e){}}
+function save(){try{const o={};for(const k of ['g','lvl','exp','job','pow','spd','cha','vit','ap','sp','sk','gold','eq','bag','use','map','seenHelp','bossKills','hp','mp','q','talk','daily','seen','look','used','kills','mb','pets','pet','ach','title','cocoaD','cocoaT','pqD','pqBest','gifts','maxCombo','said','mem','mk','shiny','deaths','elites','minis','story'])o[k]=P[k];o.seen=Date.now();o.uid=uid;localStorage.setItem('n2fh_v1',JSON.stringify(o))}catch(e){}}
 function load(){try{const o=JSON.parse(localStorage.getItem('n2fh_v1')||'null');if(!o||!o.lvl)return null;const p=newPlayer();const u=p.use,sk0=p.sk;Object.assign(p,o);p.sk=Object.assign(sk0,o.sk||{});p.use=Object.assign(u,o.use||{});if(o.use&&o.use.tick==null)p.use.tick=1;uid=o.uid||1000;return p}catch(e){return null}}
 
 // ---------- map ----------
-function enter(id,tx){if(id==='detention')setTimeout(()=>bossWarn('WARNING','The Dean of Detention is in the building'),500);mapId=id;map=MAPS[id];P.map=id;mons=[];drops=[];proj=[];eproj=[];fx=[];boss=null;$('#bossbar').className='';$('#bossbar span').textContent='Lv 15 · The Dean of Detention';
+function enter(id,tx){mapId=id;map=MAPS[id];P.map=id;mons=[];drops=[];proj=[];eproj=[];fx=[];boss=null;$('#bossbar').className='';$('#bossbar span').textContent='Lv 15 · The Dean of Detention';
  map.sp.forEach((s,i)=>spawn(i));P.x=tx;P.y=GY;P.vx=P.vy=0;
- toast(`<b>${map.n}</b><br><small>${map.lv}</small>`);save()}
+ toast(`<b>${map.n}</b><br><small>${map.lv}</small>`);soulEnter(id);save()}
 function spawn(i){const [t,pi,x]=map.sp[i],T=MT[t],pl=map.pl[pi];
  let a=pl.gr?Math.max(20,x-260):pl.x+10,b=pl.gr?Math.min(map.w-20,x+260):pl.x+pl.w-10;
  if(pl.gr){for(const po of map.po){if(Math.abs(po.x-x)<300){if(po.x<x)a=Math.max(a,po.x+60);else b=Math.min(b,po.x-60)}}}
  const m={t,T,x:cl(x,a,b),y:pl.y,base:pl.y,a,b,dir:Math.random()<.5?-1:1,hp:mhp(T.l)*(T.boss?9:1),max:mhp(T.l)*(T.boss?9:1),hit:0,kb:0,cd:0,dead:0,i,ph:R(0,6),act:3};
- mons.push(m);if(T.boss)boss=m}
+ mons.push(m);if(T.boss)boss=m;else soulSpawn(m)}
 
 // ---------- ui helpers ----------
 
@@ -450,7 +458,7 @@ const bookBonus=t=>{const i=bookTier((P.mb||{})[t]||0);return i>0?BT[i][2]:0};
 function bookAdd(m){P.mb=P.mb||{};const t=m.t,b=bookTier(P.mb[t]||0);P.mb[t]=(P.mb[t]||0)+1;const a=bookTier(P.mb[t]);if(a>b){const T=MT[t];if(a===0){toast(`New Monster Book card!<br><b>${T.n}</b>`,2600);sfx('rare')}else{toast(`${BT[a][1]} card: <b>${T.n}</b><br><small>+${Math.round(BT[a][2]*100)}% damage to it, forever</small>`,3200);sfx('rare')}}}
 function book(){const P_=P.mb||{},types=Object.keys(MT),got=types.filter(t=>P_[t]>0).length;
  open(`<h2>Monster Book</h2><p>${got} of ${types.length} cards found. Defeat more of a monster to upgrade its card: Bronze at 25, Silver at 100, Gold at 300. Better cards make you stronger against that monster.</p><div class="mbk">${types.map(t=>{const n=P_[t]||0,i=bookTier(n),T=MT[t],nx=BT[i+1];
-  return i<0?`<div class="mc unk"><div class="mi">?</div><b>???</b><small>Lv ${T.l}</small></div>`:`<div class="mc t${i}"><img src="${monIcon(t)}"><b>${T.n}</b><small>Lv ${T.l} · ${n} defeated</small><small>${BT[i][1]}${i>0?' · +'+Math.round(BT[i][2]*100)+'% dmg':''}${nx?' · next at '+nx[0]:''}</small></div>`}).join('')}</div><div class="row"><button class="btn alt" data-a="close">Close</button></div>`)}
+  return i<0?`<div class="mc unk"><div class="mi">?</div><b>???</b><small>Lv ${T.l}</small></div>`:`<div class="mc t${i}"><img src="${monIcon(t)}"><b>${P.shiny&&P.shiny[t]?'✦ ':''}${T.n}</b><small>Lv ${T.l} · ${n} defeated</small><small>${BT[i][1]}${i>0?' · +'+Math.round(BT[i][2]*100)+'% dmg':''}${nx?' · next at '+nx[0]:''}</small></div>`}).join('')}</div><div class="row"><button class="btn alt" data-a="close">Close</button></div>`)}
 
 // ---------- weekly events + festival ----------
 const EVT=()=>{const d=new Date(),w=d.getDay(),mo=d.getMonth();return{fri:w===5,wknd:w===0||w===6,fest:mo===11||mo===0&&d.getDate()<=7}};
@@ -611,7 +619,7 @@ function nextStep(){if(!P||!map||mapId==='pq')return null;const town=mapId==='to
   if(P.lvl>=10)return town?{t:'Talk to Manager Rosa or Coach Bruno to get your first job',x:P.x<1300?300:2290}:{t:'Head back to Campus Square to see Manager Rosa',x:doorX('town')??doorX('lawn')};
   if(town)return{t:'Go through the door on the far right to the Quad Lawn',x:2650};
   if(!(P.kills>0))return{t:`Walk up to a Coffee Cup Slime and ${touch?'tap Attack':'press Z'}`};
-  return{t:`Defeat monsters to reach level 10 (you're ${P.lvl})`}}
+  return{t:`Get to level 10 to get hired (you're level ${P.lvl})`}}
  if(JSK[P.job]){const learned=JSK[P.job].slice(0,3).filter(k=>P.sk[k]>0);
   if(P.sp>0&&learned.length<3)return{t:'Open Skills and press +1 to learn a new skill'};
   const nu=learned.find(k=>!(P.used&&P.used[k]));if(nu)return{t:`Try ${SK[nu].n}: ${touch?'tap the '+BTN[nu][0]+' button':'press '+BTN[nu][1]}`}}
@@ -625,7 +633,7 @@ function stats(){S=st();const r=[['pow','Power','Damage for Job Seekers and Spor
  <p><small>Attack ${S.atk} · Defense ${S.def} · HP ${S.mhp} · MP ${S.mmp} · Critical ${Math.round(S.crit*100)}%</small></p>
  <div class="row"><button class="btn hot" data-a="auto" ${P.ap?'':'disabled'}>Auto-assign</button><button class="btn alt" data-a="titles">Titles</button><button class="btn alt" data-a="help">How to play</button><button class="btn alt" data-a="close">Close</button></div>`)}
 function helpBox(){open(`<h2>How to play</h2><p><b>Move</b> ${touch?'with ◀ ▶ on the left. ▲ talks, opens doors and climbs ropes. ▼ drops through platforms.':'with the arrow keys. Up talks, opens doors and climbs. Down drops through platforms.'}</p><p><b>Fight</b> ${touch?'with Attack. Hold Jump to keep jumping.':'with Z. Space jumps (hold it to keep jumping).'} Monsters above your level make you miss more.</p><p><b>Skills</b> come with your first job at level 10. Learn them in Skills with +1, then use them with ${touch?'the three skill buttons':'A, S and D'}.</p><p><b>Drinks</b>: ${touch?'☕ and ⚡':'Q and W'} restore HP and MP. <b>Faces</b>: ${touch?'the ☺ button':'keys 1 to 9'}.</p><p><b>Every day</b>: open Daily for a Clock-In gift and three To-Dos.</p><div class="row"><button class="btn hot" data-a="close">Got it</button></div>`)}
-function act(a,v){if(a==='unpick'){close();CR.run=0;$('#title').style.display='';TS.bg=null;tsStart();return}
+function act(a,v){if(a==='cnext'||a==='cskip'){comicNext(a==='cskip');return}if(a==='unpick'){close();CR.run=0;$('#title').style.display='';TS.bg=null;tsStart();return}
  if(a==='cr'){const [k,x]=v.split(':');if(k==='rnd'){const pick=a=>a[Math.random()*a.length|0];CL.b=pick(BODIES).b;CL.hair=pick(HAIRC)[0];CL.face=pick(Object.keys(FACES));CL.shirt=pick(SHIRTC);CL.pants=pick(PANTSC)}else CL[k]=x;creator();crPreview();sfx('ok');return}
  if(a==='crtab'){CR.tab=v;creator();return}
  if(a==='crgo'){const L={...CL,name:(CL.name||'').trim()};begin(true,BODIES.find(o=>o.b===L.b).g,L);return}
@@ -646,7 +654,7 @@ function act(a,v){if(a==='unpick'){close();CR.run=0;$('#title').style.display=''
  if(a==='ap'){if(P.ap>0){P.ap--;P[v]++}stats();return}
  if(a==='auto'){const w=P.job==='waiter'?['cha','cha','cha','spd','vit']:P.job==='sport'?['pow','pow','pow','vit','spd']:['pow','pow','pow','pow','vit'];let i=0;while(P.ap>0){P[w[i%5]]++;P.ap--;i++}sfx('ok');stats();return}
  if(a==='job'){if(JSK[v]&&P.lvl>=10&&P.job==='seeker'){P.job=v;P.sp+=3*(P.lvl-9);const f=JSK[v][0];P.sk[f]=1;P.sp--;const W=v==='waiter';P.bag.push(mkItem(W?2:13,0));P.bag.push(mkItem(W?9:16,0));
-   open(W?`<h2>You're hired!</h2><p>Welcome to the team, Waiter. Your new skill <b>Plate Toss</b> is ready on the Plate button (or A).</p><p>Waiters get <b>tips</b>: every monster drops extra coins. And Romantic monsters sometimes fall in love with you and miss.</p><p>A Plastic Tray and a Waiter Vest are in your Bag. You have <b>${P.sp}</b> skill points to spend: open <b>Skills</b> and press <b>+1</b>, then use each skill with its button on the right.</p><div class="row"><button class="btn hot" data-a="goskills">Open Skills</button><button class="btn alt" data-a="close">Later</button></div>`
+   ceremony(W?`<h2>You're hired!</h2><p>Welcome to the team, Waiter. Your new skill <b>Plate Toss</b> is ready on the Plate button (or A).</p><p>Waiters get <b>tips</b>: every monster drops extra coins. And Romantic monsters sometimes fall in love with you and miss.</p><p>A Plastic Tray and a Waiter Vest are in your Bag. You have <b>${P.sp}</b> skill points to spend: open <b>Skills</b> and press <b>+1</b>, then use each skill with its button on the right.</p><div class="row"><button class="btn hot" data-a="goskills">Open Skills</button><button class="btn alt" data-a="close">Later</button></div>`
     :`<h2>Welcome to the team!</h2><p>Coach Bruno signed you up. You're a <b>Sportsman</b> now. Your new skill <b>Hoop Shot</b> is ready on the Shot button (or A).</p><p>Sportsmen are tough: <b>+10% HP</b>, and Couch Potato monsters take <b>20% more damage</b> from you. Machines are harder for you to hurt.</p><p>A Foam Finger and a Team Jersey are in your Bag. You have <b>${P.sp}</b> skill points: open <b>Skills</b>, press <b>+1</b>, then use each skill with its button on the right.</p><div class="row"><button class="btn hot" data-a="goskills">Open Skills</button><button class="btn alt" data-a="close">Later</button></div>`);sfx('lvl');puff(P.x,P.y-40,W?'#ffc83d':'#ff8a3a',30)}return}
  if(a==='buy'){const u=USE[v];if(P.gold>=u.price){P.gold-=u.price;P.use[v]++;sfx('coin')}shop();return}
  if(a==='shopsell'){let g=0;P.bag=P.bag.filter(it=>{if(it.r===0){g+=sellP(it);return false}return true});P.gold+=g;if(g)sfx('coin');shop(g);return}
@@ -664,15 +672,15 @@ function act(a,v){if(a==='unpick'){close();CR.run=0;$('#title').style.display=''
  if(a==='titles'){titles();return}if(a==='title'){P.title=v;save();titles();return}
  if(a==='jobs'){jobs();return}if(a==='shopopen'){shop();return}if(a==='talk'){talk(v);return}
  if(a==='qview'){const q=Q.find(o=>o.id===v);open(`<h2>${NPC[q.np].n}</h2><p><b>Quest: ${q.n}</b></p><p>"${q.d}"</p><p><small>Reward: ${rwd(q)}</small></p><div class="row"><button class="btn hot" data-a="qacc" data-v="${q.id}">Accept</button><button class="btn alt" data-a="talk" data-v="${q.np}">Back</button></div>`);return}
- if(a==='qacc'){P.q[v]=0;hudQS='';setTimeout(()=>{const e=$('#qp');e.classList.remove('min','flash');void e.offsetWidth;e.classList.add('flash')},50);sfx('ok');close();toast(`New quest: <b>${Q.find(o=>o.id===v).n}</b>`);return}
+ if(a==='qacc'){P.q[v]=0;qAccept(v);hudQS='';setTimeout(()=>{const e=$('#qp');e.classList.remove('min','flash');void e.offsetWidth;e.classList.add('flash')},50);sfx('ok');close();toast(`New quest: <b>${Q.find(o=>o.id===v).n}</b>`);return}
  if(a==='qdone'){const q=Q.find(o=>o.id===v);if(!qReady(q))return;P.q[v]=-1;P.gold+=q.g;for(const k in q.it||{})P.use[k]+=q.it[k];let extra='';if(q.item){const it=rollItem(P.lvl,q.item);P.bag.push(it);extra=`<br>New gear: ${itName(it)}`}
   open(`<h2>${NPC[q.np].n}</h2><p>"${q.ok}"</p><p><b>Quest complete: ${q.n}</b><br><small>${rwd(q)}</small>${extra}</p><div class="row"><button class="btn hot" data-a="close">Nice!</button></div>`);sfx('lvl');gain(q.ex);return}
  if(a==='home'){close();if(!fadeTo){fadeTo={to:'town',tx:300};fade=1;sfx('door')}return}
 }
 const rwd=q=>[`${q.ex} EXP`,`${q.g} coins`,...Object.entries(q.it||{}).map(([k,n])=>`${USE[k].n} ×${n}`),q.item?(q.item>1?'an Epic gear item':'a Rare gear item'):''].filter(Boolean).join(' · ');
-function talk(id){const N=NPC[id];P.talk[id]=(P.talk[id]||0)+1;const ls=N.lines();const line=ls[(P.talk[id]-1)%ls.length];
+function talk(id){const N=NPC[id];P.talk[id]=(P.talk[id]||0)+1;const ls=N.lines();const line=dlvTalk(id)||memLine(id)||ls[(P.talk[id]-1)%ls.length];
  let btn='',prog='';
- for(const q of Q){if(q.np!==id)continue;if(qReady(q))btn+=`<button class="btn hot" data-a="qdone" data-v="${q.id}">Complete: ${q.n}</button>`;else if(qAvail(q))btn+=`<button class="btn" data-a="qview" data-v="${q.id}">Quest: ${q.n}</button>`;else if(qAct(q))prog+=`<p><small>${q.n}: ${P.q[q.id]} of ${q.c} ${MT[q.t].n}${q.c>1?'s':''} defeated.</small></p>`}
+ for(const q of Q){if(q.np!==id)continue;if(qReady(q))btn+=`<button class="btn hot" data-a="qdone" data-v="${q.id}">Complete: ${q.n}</button>`;else if(qAvail(q))btn+=`<button class="btn" data-a="qview" data-v="${q.id}">Quest: ${q.n}</button>`;else if(qAct(q)){prog+=`<p><small>${q.n}: ${qLabel(q)}</small></p>`;if(q.k==='dlv'&&!(P.dlv&&P.dlv.q===q.id))btn+=`<button class="btn hot" data-a="qacc" data-v="${q.id}">Get a fresh coffee</button>`}}
  if((id==='rosa'||id==='bruno')&&P.job==='seeker'&&P.lvl>=10)btn=`<button class="btn hot" data-a="jobs">Get a job</button>`+btn;
  if(id==='shop')btn=`<button class="btn hot" data-a="shopopen">Shop</button>`+btn;
  if(id==='cocoa')btn=(P.cocoaD===today()?`<button class="btn" disabled>${cocoaOn()?'Enjoy your cocoa!':'Come back tomorrow'}</button>`:`<button class="btn hot" data-a="cocoa">Free cocoa (+10% EXP, 10 min)</button>`)+btn;
@@ -694,15 +702,15 @@ function shop(sold){open(`<h2>Benny · Campus Store</h2><p>"Fresh coffee! Fresh-
 function dmgRoll(mult,m){S=S||st();let d=S.atk*mult*R(.85,1.15)*(1+(m&&m.t?bookBonus(m.t):0)),cr=Math.random()<S.crit;if(cr)d*=1.8;
  if(P.job==='waiter'&&m.T.f==='couch')d*=.8;if(P.job==='sport'){if(m.T.f==='couch')d*=1.2;if(m.T.f==='mach')d*=.8}return{d:Math.max(1,Math.round(d)),cr}}
 function missCh(m){S=S||st();const gap=m.T.l-P.lvl;return cl(.02+gap*.07-(P.spd||0)*.004,0,.75)}
-function hitM(m,mult,dir){if(m.dead)return;m.angry=7;m.rest=0;if(Math.random()<missCh(m)){say(m.x,m.y-m.T.h-8,'MISS','#cfd6ff',17);sfx('whiff');return}const {d,cr}=dmgRoll(mult,m);m.hp-=d;m.hit=.15;if(cr)todoAdd('crit');if(!m.T.boss){m.kb=dir*140}
- say(m.x,m.y-m.T.h-8,(cr?'★':'')+d,cr?'#ff4d6d':'#ffb030',cr?22:18);fxAdd({spark:1,x:m.x-dir*m.T.w*.3,y:m.y-m.T.h*.55,l:.18,cr});if(cr)shake=Math.max(shake,1.5);hitStop=Math.max(hitStop,cr?.07:.04);sfx(cr?'crit':'hit');P.combo=(P.comboT>0?(P.combo||0):0)+1;P.maxCombo=Math.max(P.maxCombo||0,P.combo);P.comboT=2.5;showCombo();if(m.hp<=0)kill(m)}
-function showCombo(){const e=$('#combo');if(P.combo>=3){e.innerHTML=`${P.combo} COMBO<small>+${Math.round(comboB()*100)}% EXP</small>`;e.style.opacity=1;e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}}
+function hitM(m,mult,dir){if(m.dead)return;m.angry=7;m.rest=0;if(Math.random()<missCh(m)){say(m.x,m.y-m.T.h-8,'MISS','#cfd6ff',17);sfx('whiff');return}const {d,cr}=dmgRoll(mult,m);m.hp-=d;m.hit=.15;if(cr)todoAdd('crit');m.kd=dir;if(!m.T.boss&&!m.mini){m.kb=dir*(m.elite?60:140)}
+ say(m.x+R(-6,6),m.y-m.T.h-8,(cr?'★':'')+d,cr?'#ff4d6d':'#ffb030',cr?28:21);fxAdd({spark:1,x:m.x-dir*m.T.w*.3,y:m.y-m.T.h*.55,l:.18,cr});if(cr)shake=Math.max(shake,1.5);hitStop=Math.max(hitStop,cr?.07:.04);sfx(cr?'crit':'hit');P.combo=(P.comboT>0?(P.combo||0):0)+1;P.maxCombo=Math.max(P.maxCombo||0,P.combo);P.comboT=2.5;showCombo();if(m.hp<=0)kill(m)}
+function showCombo(){comboCall();const e=$('#combo');if(P.combo>=3){e.innerHTML=`${P.combo} COMBO<small>+${Math.round(comboB()*100)}% EXP</small>`;e.style.opacity=1;e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}}
 const comboB=()=>Math.min(.3,Math.max(0,((P.combo||0)-2)*.02));
-function kill(m){todoAdd('kill');P.kills=(P.kills||0)+1;m.dead=1;m.dieT=.45;m.rt=m.T.boss?45:mapId==='pq'?1.3:7;if(PQ&&mapId==='pq')PQ.k++;puff(m.x,m.y-m.T.h/2,'#fff',10);puff(m.x,m.y-m.T.h/2,'star',m.T.boss?30:7);hitStop=Math.max(hitStop,m.T.boss?.25:.06);fxAdd({ring:1,x:m.x,y:m.y-m.T.h/2,l:.3});
- for(const q of Q)if(qAct(q)&&q.t===m.t&&P.q[q.id]<q.c){P.q[q.id]++;if(P.q[q.id]===q.c)toast(`Quest ready: <b>${q.n}</b><br><small>Go back to ${NPC[q.np].n}</small>`,3500)}
+function kill(m){soulKill(m);todoAdd('kill');P.kills=(P.kills||0)+1;m.dead=1;m.dieT=.45;m.rt=m.T.boss?45:mapId==='pq'?1.3:7;if(PQ&&mapId==='pq')PQ.k++;puff(m.x,m.y-m.T.h/2,'#fff',10);puff(m.x,m.y-m.T.h/2,'star',m.T.boss?30:7);hitStop=Math.max(hitStop,m.T.boss?.25:.06);fxAdd({ring:1,x:m.x,y:m.y-m.T.h/2,l:.3});
+ for(const q of Q)if(qAct(q)&&!q.k&&q.t===m.t&&P.q[q.id]<q.c){P.q[q.id]++;if(P.q[q.id]===q.c)toast(`Quest ready: <b>${q.n}</b><br><small>Go back to ${NPC[q.np].n}</small>`,3500)}
  const l=m.T.l,e=Math.round(mexp(l)*(m.T.boss?14:1)*(1+comboB())*expMul());gain(e);bookAdd(m);
  let coins=Math.round(l*R(2,5)+2);if(P.job==='waiter'){const tip=Math.round(coins*(.3+.03*P.sk.tipper));coins+=tip;if(tip)say(m.x,m.y-m.T.h-26,'tip! +'+tip,'#ffd84a',13)}
- if(m.T.boss)coins*=8;coins*=dropMul();drops.push(mkDrop(m,{k:'coin',v:coins}));if(EVT().fest&&Math.random()<(m.T.boss?1:.1*dropMul()))drops.push(mkDrop(m,{k:'use',v:'orn'}));
+ if(m.T.boss)coins*=8;coins*=dropMul();{const n=Math.min(5,1+Math.floor(coins/12));for(let i=0;i<n;i++)drops.push(mkDrop(m,{k:'coin',v:Math.max(1,Math.round(coins/n)),vx:R(-140,140),vy:R(-330,-220)}))}if(EVT().fest&&Math.random()<(m.T.boss?1:.1*dropMul()))drops.push(mkDrop(m,{k:'use',v:'orn'}));
  const rl=Math.random();
  if(m.T.boss){drops.push(mkDrop(m,{k:'use',v:'vg'}));drops.push(mkDrop(m,{k:'item',v:rollItem(l,2)}));P.bossKills++}
  else{if(rl<.09*dropMul())drops.push(mkDrop(m,{k:'item',v:rollItem(l)}));const r2=Math.random();
@@ -710,15 +718,15 @@ function kill(m){todoAdd('kill');P.kills=(P.kills||0)+1;m.dead=1;m.dieT=.45;m.rt
   if(Math.random()<.06)drops.push(mkDrop(m,{k:'use',v:Math.random()<.6?'pot1':'pot2'}));if(Math.random()<.015)drops.push(mkDrop(m,{k:'use',v:'tick'}))}}
 function rollItem(l,minR=0){const ok=GEAR.map((g,i)=>i).filter(i=>GEAR[i].l<=l+2&&GEAR[i].l>=l-9&&(!GEAR[i].j||P.job==='seeker'||GEAR[i].j===P.job));const gi=ok[RI(0,ok.length-1)];
  const r=Math.random();let rr=r<.01?3:r<.08?2:r<.3?1:0;return mkItem(gi,Math.max(rr,minR))}
-function mkDrop(m,o){return Object.assign({x:m.x+R(-20,20),y:m.y-20,vy:-260,gy:m.T.fly?m.base:m.y,t:0},o)}
+function mkDrop(m,o){return Object.assign({x:m.x+R(-20,20),y:m.y-20,vy:-260,vx:R(-60,60),gy:m.T.fly?m.base:m.y,t:0},o)}
 function gain(e){P.exp+=e;say(P.x,P.y-80,'+'+e+' EXP','#c8f7ff',13,-30);
  while(P.exp>=need(P.lvl)){P.exp-=need(P.lvl);P.lvl++;P.ap+=5;if(P.job!=='seeker')P.sp+=3;S=st();P.hp=S.mhp;P.mp=S.mmp;
   if(!jingle())sfx('lvl');fxAdd({lvl:1,x:P.x,l:1.6});say(P.x,P.y-95,'LEVEL UP!','#ffe14d',28,-25);
   if(P.lvl===10&&P.job==='seeker')setTimeout(()=>toast('Level 10! Visit <b>Manager Rosa</b> or <b>Coach Bruno</b> in Campus Square to get a job.',4500),900);
   else toast(`Level ${P.lvl}! You got 5 stat points${P.job!=='seeker'?' and 3 skill points':''}.`)}save()}
 function hurt(dmg,from){if(P.inv>0||P.dead)return;S=st();const d=Math.max(1,Math.round(dmg*R(.9,1.1)-S.def*.5));P.hp-=d;P.inv=1;P.kt=.25;P.combo=0;P.comboT=0;$('#combo').style.opacity=0;P.rope=null;shake=Math.max(shake,1.8);P.vx=(P.x<from?-1:1)*220;P.vy=-320;P.og=false;
- say(P.x,P.y-60,d,'#ff6b8a',18);sfx('hurt');if(P.hp<=0){P.hp=0;P.dead=1;const le=Math.min(P.exp,Math.round(need(P.lvl)*.1)),lg=Math.floor(P.gold*.05);P.exp-=le;P.gold-=lg;
-  setTimeout(()=>{open(`<h2>You passed out</h2><p>Too much overtime. You wake up in Campus Square. You lost ${le} EXP and dropped ${lg} coins on the way.</p><div class="row"><button class="btn hot" data-a="respawn">Back to work</button></div>`)},700)}}
+ say(P.x,P.y-60,d,'#ff6b8a',18);sfx('hurt');if(P.hp<=0){P.hp=0;P.dead=1;P.deaths=(P.deaths||0)+1;const le=Math.min(P.exp,Math.round(need(P.lvl)*.1)),lg=Math.floor(P.gold*.05);P.exp-=le;P.gold-=lg;
+  setTimeout(()=>{open(`<h2>You passed out</h2><p><i>"${['Calling in sick today.','Note to self: monsters hit back now.','I need a vacation.','Tell my boss... I quit.'][RI(0,3)]}"</i></p><p>Too much overtime. You wake up in Campus Square. You lost ${le} EXP and dropped ${lg} coins on the way.</p><div class="row"><button class="btn hot" data-a="respawn">Back to work</button></div>`)},700)}}
 function clampHM(){S=st();P.hp=Math.min(P.hp,S.mhp);P.mp=Math.min(P.mp,S.mmp)}
 function useSkill(i){const k=(JSK[P.job]||[])[i];const slot='s'+(i+1);
  if(!k){toast('Skills unlock with your first job at level 10.');return}const s=SK[k],lv=P.sk[k];
@@ -739,7 +747,7 @@ function basic(){if(P.atkCd>0)return;const W=wSpd();P.atkCd=W.cd;P.atkT=.22/W.an
 
 // ---------- update ----------
 function near(list,r=40){return list.find(o=>Math.abs(o.x-P.x)<r)}
-function upd(dt){tAll+=dt;S=st();petUpd(dt);pqTick(dt);
+function upd(dt){tAll+=dt;soulTick(dt);S=st();petUpd(dt);pqTick(dt);
  if(fade>0){fade-=dt*3;if(fade<=.5&&fadeTo){const f=fadeTo;fadeTo=null;enter(f.to,f.tx)}}
  if(!P.dead){
   // regen
@@ -777,9 +785,10 @@ function upd(dt){tAll+=dt;S=st();petUpd(dt);pqTick(dt);
  for(const m of mons){const T=m.T;if(m.dead){m.rt-=dt;m.dieT-=dt;if(m.rt<=0){const i=mons.indexOf(m);mons.splice(i,1);spawn(m.i)}continue}
   m.hit-=dt;m.cd-=dt;m.ph+=dt*3;
   const dx=P.x-m.x,ady=Math.abs((P.y-30)-(m.y-T.h/2));
+  if(!T.boss&&!map.safe&&T.l>1&&!P.dead&&Math.abs(dx)<150&&ady<70)m.angry=Math.max(m.angry||0,1.5);
   m.angry=(m.angry||0)-dt;const ag=!P.dead&&!map.safe&&(T.boss?Math.abs(dx)<240&&ady<90:m.angry>0&&Math.abs(dx)<420&&ady<130);
   let sp=T.s;if(ag){m.dir=Math.sign(dx)||m.dir;sp*=1.3}else{m.wt=(m.wt||R(.5,2.5))-dt;if(m.wt<=0){const r=Math.random();m.wt=R(1,3);if(r<.35){m.rest=R(.6,1.8)}else if(r<.7)m.dir*=-1}m.rest=(m.rest||0)-dt;if(m.rest>0)sp=0}
-  if(T.boss){const ph=m.hp<m.max*.33?3:m.hp<m.max*.66?2:1;if(ph!==(m.phase||1)){m.phase=ph;shake=5;fxAdd({ring:2,x:m.x,y:m.y-T.h/2,l:.6});bossWarn(ph===2?'PHASE 2':'PHASE 3',ph===2?'The Dean is annoyed. More detention slips!':'The Dean is FURIOUS. Faster and stronger!');$('#bossbar').className='p'+ph;$('#bossbar span').textContent=`Lv 15 · The Dean of Detention · ${ph===3?'FURIOUS':'Annoyed'}`}
+  if(T.boss){const ph=m.hp<m.max*.33?3:m.hp<m.max*.66?2:1;if(ph!==(m.phase||1)){m.phase=ph;shake=5;fxAdd({ring:2,x:m.x,y:m.y-T.h/2,l:.6});bossWarn(ph===2?'PHASE 2':'PHASE 3',ph===2?'The Dean is annoyed. More detention slips!':'The Dean is FURIOUS. "Mr. Monday will hear about this!"');$('#bossbar').className='p'+ph;$('#bossbar span').textContent=`Lv 15 · The Dean of Detention · ${ph===3?'FURIOUS':'Annoyed'}`}
    if(ph===3)sp*=1.45;
    m.act-=dt;if(m.act<=0&&ag||m.act<-3){m.act=R(2.2,3.5)/(ph===3?1.7:ph===2?1.3:1);const r=Math.random();
     if(r<.4){const nP=ph>=2?2:1;for(let i=-nP;i<=nP;i++)eproj.push({x:m.x,y:m.y-80,vx:Math.sign(dx||1)*R(220,300),vy:-200+i*90,l:3,d:matk(T.l)*.75});say(m.x,m.y-T.h-20,'DETENTION!','#fff',16)}
@@ -787,25 +796,27 @@ function upd(dt){tAll+=dt;S=st();petUpd(dt);pqTick(dt);
     else{let c=mons.filter(o=>o.t==='homework'&&!o.dead).length;if(c<(m.phase===3?6:4)){for(let i=0;i<2;i++){map.sp.push(['homework',0,m.x+R(-200,200)]);spawn(map.sp.length-1);map.sp.pop();const nm=mons[mons.length-1];nm.i=-1;nm.y=GY}say(m.x,m.y-T.h-20,'MORE HOMEWORK!','#fff',16)}}}
    if(m.stomp>0){m.stomp-=dt;if(m.stomp<=0){fxAdd({ring:2,x:m.x,y:GY,l:.5});shake=4;if(P.og&&Math.abs(dx)<260)hurt(matk(T.l)*1.1,m.x)}}}
   if(m.kb){m.x+=m.kb*dt;m.kb*=Math.pow(.02,dt);if(Math.abs(m.kb)<5)m.kb=0}
-  if(!(T.boss&&m.stomp>0))m.x+=m.dir*sp*dt;
+  if(!(T.boss&&m.stomp>0)&&!(m.wind>0)&&!(m.chg>0)&&!(m.lunge>0)&&!(m.sw>0))m.x+=m.dir*sp*dt;
   if(m.x<m.a){m.x=m.a;m.dir=1}if(m.x>m.b){m.x=m.b;m.dir=-1}
   m.y=T.fly?m.base-26+Math.sin(m.ph)*10:m.base;
+  if(!T.boss)monAct(m,dt,dx,ady,ag);
   if(!P.dead&&P.inv<=0&&Math.abs(dx)<(T.w/2+12)&&P.y>m.y-T.h-4&&P.y-50<m.y){
    if(P.job==='waiter'&&T.f==='rom'&&Math.random()<.25){P.inv=.6;say(m.x,m.y-T.h-10,'MISS ♥','#ff7ab6',16);puff(m.x,m.y-T.h,'#ff5fa2',6,1);sfx('miss')}
-   else hurt(matk(T.l),m.x)}}
- if(mons.some(m=>m.i===-1&&m.dead))mons=mons.filter(m=>!(m.i===-1&&m.dead&&m.rt<6.9));
+   else{hurt(matk(T.l)*(m.dm||1),m.x);monTouch(m)}}}
+ if(mons.some(m=>m.i===-1&&m.dead))mons=mons.filter(m=>!(m.i===-1&&m.dead&&m.rt<6));
  // projectiles
  for(const p of proj){p.x+=p.vx*dt;p.l-=dt;p.r+=dt*(p.ball?Math.sign(p.vx)*9:20);if(p.ball){p.vy+=980*dt;p.y+=p.vy*dt;if(p.y>p.gy-9&&p.vy>0){p.y=p.gy-9;p.vy=-Math.max(220,Math.abs(p.vy)*.72);sfx('bounce');puff(p.x,p.gy-2,'#e6dcc8',3)}}for(const m of mons){if(m.dead||p.hit.has(m)||p.hit.size>=p.pi)continue;if(Math.abs(m.x-p.x)<m.T.w/2+8&&p.y>m.y-m.T.h-6&&p.y<m.y+4){p.hit.add(m);hitM(m,p.m,Math.sign(p.vx));if(p.toss){sfx('clink');puff(p.x,p.y,'#dbe7f2',6)}if(p.ball){p.vy=-320;sfx('bounce');puff(p.x,p.y,'#ff8a3a',5)}}}if(p.hit.size>=p.pi)p.l=0}
  proj=proj.filter(p=>p.l>0);
- for(const p of eproj){p.vy+=500*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt;if(p.y>GY)p.l=0;if(Math.abs(p.x-P.x)<16&&p.y>P.y-52&&p.y<P.y){hurt(p.d,p.x);p.l=0}}
+ for(const p of eproj){if(!p.nog)p.vy+=500*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt;if(p.y>(p.gy||GY)&&p.vy>0){p.l=0;if(p.splat)addPuddle(p.x,p.gy||GY)}if(p.y>GY)p.l=0;if(Math.abs(p.x-P.x)<16&&p.y>P.y-52&&p.y<P.y){hurt(p.d,p.x);p.l=0}}
  eproj=eproj.filter(p=>p.l>0);
  // drops
- for(const d of drops){d.t+=dt;if(d.y<d.gy){d.vy+=G*dt;d.y=Math.min(d.gy,d.y+d.vy*dt)}
+ for(const d of drops){d.t+=dt;if(d.vx){d.x=cl(d.x+d.vx*dt,10,map.w-10);d.vx*=Math.pow(d.y>=d.gy?.002:.4,dt);if(Math.abs(d.vx)<4)d.vx=0}if(d.k==='coin'&&d.t>.6&&!P.dead){const mx=P.x-d.x;if(Math.abs(mx)<130&&Math.abs(d.y-P.y)<70)d.x+=mx*Math.min(1,dt*8)}if(d.y<d.gy){d.vy+=G*dt;d.y=Math.min(d.gy,d.y+d.vy*dt)}
   if(d.t>.35&&!P.dead&&(d.pet||Math.abs(d.x-P.x)<26&&Math.abs(d.y-P.y)<60)){d.got=1;
    if(d.k==='coin'){P.gold+=d.v;todoAdd('coin',d.v);say(d.x,d.y-20,'+'+d.v,'#ffd84a',13);sfx('coin')}
+   else if(d.k==='qi'){soulFind(d)}
    else if(d.k==='use'){P.use[d.v]++;say(d.x,d.y-20,USE[d.v].n,'#fff',13);sfx('coin')}
    else{if(P.bag.length<40){P.bag.push(d.v);say(d.x,d.y-24,GEAR[d.v.g].n,RAR[d.v.r].c==='#8a8a8a'?'#fff':RAR[d.v.r].c,13);sfx('coin')}else{d.got=0;if(!d.full){d.full=1;toast('Your bag is full. Sell gear at Benny\'s store.')}}}}
-  if(d.t>60)d.got=1}
+  if(d.t>60&&d.k!=='qi')d.got=1}
  drops=drops.filter(d=>!d.got);
  for(const f of fx){f.l-=dt;if(f.vx!==undefined){f.x+=f.vx*dt;f.vy+=400*dt;f.y+=f.vy*dt}}fx=fx.filter(f=>f.l>0);
  for(const t of txt){t.l-=dt;t.y+=t.vy*dt}txt=txt.filter(t=>t.l>0);
@@ -880,7 +891,7 @@ function monShape(t,ph,love){const b=Math.sin(ph*2),a=Math.sin(ph);
    cx.fillStyle='#fff7e8';cx.beginPath();cx.moveTo(-3,-13);cx.bezierCurveTo(-6,-16,-1,-17,0,-14.5);cx.bezierCurveTo(1,-17,6,-16,3,-13);cx.lineTo(0,-10);cx.fill();cx.restore();
   for(const sx of [-1,1]){cx.save();cx.translate(sx*14,-22+a*1.5);cx.rotate(sx*(.5+b*.15));ell(0,4,3,6,'#fbf8f2');cx.restore()}
   rr(-17.5,-46,35,7,3.5);cx.fillStyle='#f4efe6';cx.fill();cx.beginPath();cx.ellipse(0,-46,13,4.5,0,Math.PI,0);cx.fillStyle='#e8e1d4';cx.fill();ell(5,-47,2.6,1.1,'#6b4a3a');cx.fillStyle='rgba(255,255,255,.7)';cx.fillRect(-15,-45,10,1.6);
-  face2(0,-30,.95,love?'love':'',Math.sin(ph)>.7?'o':'');break}
+  face2(0,-30,.95,love?'love':'mad',Math.sin(ph)>.7?'o':'grr');break}
  case 'pigeon':{const wf=Math.sin(ph*6);const hop=Math.max(0,Math.sin(ph*2))*3;cx.translate(0,-hop);
   cx.strokeStyle='#e0806a';cx.lineWidth=2.2;cx.lineCap='round';for(const fx of [-5,4]){cx.beginPath();cx.moveTo(fx,-8);cx.lineTo(fx,hop-1);cx.moveTo(fx-3,hop-.5);cx.lineTo(fx+3,hop-.5);cx.stroke()}
   cx.fillStyle='#7d89a3';cx.beginPath();cx.moveTo(-18,-16);cx.lineTo(-27,-22);cx.lineTo(-26,-13);cx.closePath();cx.fill();
@@ -904,7 +915,7 @@ function monShape(t,ph,love){const b=Math.sin(ph*2),a=Math.sin(ph);
   const cv=()=>{rr(-19,-48,32,44,4)};cel(cv,'#c0303f','#9e2433','rgba(255,255,255,.4)',-8,-34,30);
   cx.fillStyle='#8a1f2c';cx.fillRect(-19,-48,5,44);cx.fillStyle='#e8b84a';cx.fillRect(-19,-42,5,2);cx.fillRect(-19,-12,5,2);
   cx.fillStyle='#e8b84a';rr(-11,-45,20,4,1.5);cx.fill();rr(-11,-10,20,3,1.5);cx.fill();
-  face2(-1,-33,.9,'mad','');
+  face2(-1,-33,.9,'mad','grr');
   cx.save();cx.beginPath();cx.ellipse(-1,-20,8,2+m*5,0,0,7);cx.fillStyle='#5a0f1a';cx.fill();cx.clip();ell(-1,-16+m*3,5,3,'#ff6a8a');cx.fillStyle='#fff';for(let k=-2;k<=2;k++){cx.beginPath();cx.moveTo(-1+k*3.2-1.4,-22-m*5);cx.lineTo(-1+k*3.2,-19-m*4);cx.lineTo(-1+k*3.2+1.4,-22-m*5);cx.fill()}cx.restore();
   cx.fillStyle='#3fae6a';cx.beginPath();cx.moveTo(6,-49);cx.lineTo(10,-49);cx.lineTo(10,-56+b*2);cx.lineTo(8,-54+b*2);cx.lineTo(6,-56+b*2);cx.fill();
   cx.save();cx.translate(17,-26+b*1.5);cx.rotate(.4+a*.2);ell(0,4,3,6,'#c0303f');cx.restore();cx.save();cx.translate(-21,-26-b*1.5);cx.rotate(-.4-a*.2);ell(0,4,3,6,'#c0303f');cx.restore();break}
@@ -1202,7 +1213,7 @@ function bgLayers(th){
  return[{sf:.3,d:LW=>{cx.fillStyle='#2f5a3a';rr(140,50,520,170,8);cx.fill();cx.strokeStyle='#8a6a40';cx.lineWidth=8;cx.stroke();cx.fillStyle='#f5f5e8';cx.font='700 34px Fredoka,sans-serif';cx.textAlign='center';cx.fillText('DETENTION',400,120);cx.font='600 16px Fredoka,sans-serif';cx.fillText('I will not skip class. I will not skip class.',400,160);
   ell(900,90,34,34,'#e8e0c8');cx.strokeStyle='#333';cx.lineWidth=3;cx.beginPath();cx.moveTo(900,90);cx.lineTo(900,68);cx.moveTo(900,90);cx.lineTo(916,98);cx.stroke()}}]}
 function doorArt(){cx.fillStyle='#5a3d8a';rr(-22,-70,44,70,[22,22,0,0]);cx.fill();const g=cx.createLinearGradient(0,-64,0,0);g.addColorStop(0,'#fff6b0');g.addColorStop(1,'#ffb84a');cx.fillStyle=g;rr(-16,-64,32,64,[16,16,0,0]);cx.fill();cx.fillStyle='rgba(255,255,255,.5)';rr(-12,-58,5,40,3);cx.fill()}
-function dropArt(k,v){if(k==='coin'){ell(0,0,7,7,'#e0a422');ell(0,-.6,6.4,6.4,'#ffc83d');ell(0,-.6,4.2,4.2,'#ffdf7a');cx.fillStyle='#c8901a';cx.font='700 8px Fredoka,sans-serif';cx.textAlign='center';cx.fillText('¢',0,2.4)}
+function dropArt(k,v){if(k==='qi')return qiArt();if(k==='coin'){ell(0,0,7,7,'#e0a422');ell(0,-.6,6.4,6.4,'#ffc83d');ell(0,-.6,4.2,4.2,'#ffdf7a');cx.fillStyle='#c8901a';cx.font='700 8px Fredoka,sans-serif';cx.textAlign='center';cx.fillText('¢',0,2.4)}
  else if(k==='use'&&window.iconArt){cx.scale(.4,.4);iconArt('use',v)}
  else if(k==='use'){const c={pot1:'#8b5a2b',pot2:'#2f7de1',vb:'#3fae6a',vp:'#3f7fe0',vg:'#e8a000',tick:'#e0566b'}[v];rr(-8,-8,16,15,3);cx.fillStyle=c;cx.fill();cx.fillStyle='rgba(255,255,255,.3)';cx.fillRect(-6,-6,12,3);cx.fillStyle='#fff';cx.font='700 9px Fredoka,sans-serif';cx.textAlign='center';cx.fillText(v[0]==='v'?'V':v==='pot1'?'C':v==='tick'?'B':'E',0,4)}
  else if(window.iconArt){cx.scale(.42,.42);iconArt('gear',v[2])}
@@ -1393,7 +1404,7 @@ const V={sc:null,built:null,objs:[],reg:new Map(),frame:0,ems:{},
   bake(sc,'pillar',60,300,1,30,300,()=>{const g=cx.createLinearGradient(0,-300,0,0);g.addColorStop(0,'rgba(255,225,77,0)');g.addColorStop(1,'rgba(255,225,77,.8)');cx.fillStyle=g;cx.fillRect(-30,-300,60,300)});
   BAKE_OL=[INK,1];bake(sc,'bball',26,26,1,13,13,()=>{const g=cx.createRadialGradient(-3,-3,1,0,0,10);g.addColorStop(0,'#ffb060');g.addColorStop(1,'#e0661e');ell(0,0,9.5,9.5,g);cx.strokeStyle='#5a2a10';cx.lineWidth=1.1;cx.beginPath();cx.moveTo(-9.5,0);cx.lineTo(9.5,0);cx.moveTo(0,-9.5);cx.lineTo(0,9.5);cx.moveTo(-6,-7.4);cx.quadraticCurveTo(-2,0,-6,7.4);cx.moveTo(6,-7.4);cx.quadraticCurveTo(2,0,6,7.4);cx.stroke();ell(-3.5,-4,2.2,1.4,'rgba(255,255,255,.5)')});
   bake(sc,'plate',26,26,1,13,13,()=>{ell(0,0,10,10,'#fff');ell(0,0,6,6,'#dbe7f2');cx.strokeStyle='#4a90d9';cx.lineWidth=1.5;cx.beginPath();cx.arc(0,0,8.5,0,7);cx.stroke()});
-  bake(sc,'slip',20,14,1,10,7,()=>{cx.fillStyle='#ffd1dc';cx.fillRect(-8,-5,16,10);cx.fillStyle='#c33';cx.fillRect(-6,-2,12,2)});
+  bake(sc,'slip',20,14,1,10,7,()=>{cx.fillStyle='#ffd1dc';cx.fillRect(-8,-5,16,10);cx.fillStyle='#c33';cx.fillRect(-6,-2,12,2)});soulBake(sc);
   bake(sc,'door',60,100,1,30,96,doorArt);
   for(const [k,c] of [['!','#ffc83d'],['?','#4fd36a']])bake(sc,'mk_'+k,26,26,1,13,13,()=>{ell(0,0,11,11,'#3a2f5b');ell(0,0,9.5,9.5,c);cx.fillStyle='#fff';cx.font='700 15px Fredoka,sans-serif';cx.textAlign='center';cx.fillText(k,0,5.5)});
  },
@@ -1457,8 +1468,9 @@ const V={sc:null,built:null,objs:[],reg:new Map(),frame:0,ems:{},
   const spr=sc.add.sprite(m.x,m.y,key,0).setOrigin(d[2]/d[0],d[3]/d[1]).setScale(tScale(key)*(T.boss?1:.92)).setDepth(T.boss?12:10).setAlpha(0);spr.play('a_'+key);spr.anims.setProgress(Math.random());
   sc.tweens.add({targets:spr,alpha:1,duration:350});
   const sh=sc.add.image(m.x,m.base,'shadow').setScale(T.w*.9/40/RES,1/RES).setDepth(9);const objs=[spr,sh];let tag=null;
-  if(!T.boss){tag=sc.add.image(m.x,m.base+4,tagTex(sc,`Lv${T.l} ${T.n}`,'#fff','rgba(0,0,0,.55)',[FAM[T.f][0][0],FAM[T.f][1]])).setOrigin(.5,0).setScale(1/RES).setDepth(11);objs.push(tag)}
-  return{spr,sh,tag,objs,key,love}},
+  if(!T.boss){tag=sc.add.image(m.x,m.base+4,tagTex(sc,(m.elite?'★ ':m.shiny?'✦ ':m.mini?'☠ ':'')+(m.elite?'Employee of the Month':`Lv${T.l} ${m.nm||T.n}`),m.elite?'#ffe14d':m.shiny?'#9ff3ff':m.mini?'#ffb0b0':'#fff','rgba(0,0,0,.55)',[FAM[T.f][0][0],FAM[T.f][1]])).setOrigin(.5,0).setScale(1/RES).setDepth(11);objs.push(tag)}
+  const ex=sc.add.image(m.x,m.y,'mk_w').setScale(1/RES).setDepth(41).setVisible(false);objs.push(ex);let cr=null;if(m.elite||m.mini){cr=sc.add.image(m.x,m.y,'crown').setScale((m.mini?1.5:1)/RES).setDepth(12);objs.push(cr)}
+  return{spr,sh,tag,objs,key,love,ex,cr,bs:spr.scaleX}},
  tick(dms){const dt=Math.min(.033,dms/1000);if(hitStop>0)hitStop-=dt;else if(started&&!paused)upd(dt);if(!started||!map)return;if(this.built!==mapId)this.build();this.sync(dt);hudT+=dt;if(hudT>.08){hudT=0;hud()}
   const fd=$('#fade');fd.style.opacity=fade>0?Math.min(1,(1-Math.abs(fade-.5)*2)*1.25):0},
  sync(dt){const sc=this.sc,t=tAll,cam=sc.cameras.main;this.frame++;
@@ -1484,24 +1496,25 @@ const V={sc:null,built:null,objs:[],reg:new Map(),frame:0,ems:{},
   // monsters
   const bars=this.bars;bars.clear();
   for(const m of mons){const T=m.T,r=this.ens(m,()=>this.monRec(m));
-   if(m.dead){if(!r.dying){r.dying=1;r.spr.clearTint();sc.tweens.add({targets:r.spr,alpha:0,y:r.spr.y-18,angle:28*m.dir,duration:450});r.sh.setVisible(false);r.tag&&r.tag.setVisible(false)}continue}
+   if(m.dead){if(!r.dying){r.dying=1;r.spr.setTintFill(0xffffff);const kd=m.kd||-m.dir||1,big=T.boss||m.mini;sc.tweens.add({targets:r.spr,x:r.spr.x+kd*(big?20:120),y:r.spr.y-(big?14:55),angle:(big?25:400)*kd,scaleX:r.spr.scaleX*.55,scaleY:r.spr.scaleY*.55,alpha:0,duration:big?950:560,ease:'Quad.easeOut'});setTimeout(()=>{try{r.spr.clearTint()}catch(e){}},70);r.sh.setVisible(false);r.tag&&r.tag.setVisible(false);r.ex&&r.ex.setVisible(false);r.cr&&r.cr.setVisible(false)}continue}
    const love=P.job==='waiter'&&T.f==='rom';if(love!==r.love){r.love=love;r.key=monTex(sc,m.t,love);r.spr.play('a_'+r.key)}
    const st=m.stomp>0?-Math.sin((.8-m.stomp)/.8*Math.PI)*40:0;
    r.spr.setPosition(m.x,m.y+st).setFlipX(m.dir<0);if(m.hit>.07)r.spr.setTintFill(0xffffff);else if(T.boss&&m.phase===3)r.spr.setTint(0xffa0a0);else r.spr.clearTint();
    r.sh.setPosition(m.x,(T.fly?m.base:m.y)+1);if(r.tag){const nr=Math.abs(m.x-P.x)<260&&(m.angry>0||m.hp<m.max);r.tag.setPosition(m.x,m.base+4).setVisible(nr)}
-   if(!T.boss&&m.hp<m.max){bars.fillStyle(0x000000,.55).fillRect(m.x-18,m.y-T.h-12,36,5);bars.fillStyle(0xff5a4a,1).fillRect(m.x-18,m.y-T.h-12,36*Math.max(0,m.hp)/m.max,5)}}
+   if(!T.boss&&!m.mini&&m.hp<m.max){bars.fillStyle(0x000000,.55).fillRect(m.x-18,m.y-T.h-12,36,5);bars.fillStyle(m.elite?0xffc83d:0xff5a4a,1).fillRect(m.x-18,m.y-T.h-12,36*Math.max(0,m.hp)/m.max,5)}soulMonDraw(m,r)}
   // drops
   for(const d of drops){const r=this.ens(d,()=>{const k=d.k==='item'?'d_item_'+d.v.g+'_'+d.v.r:'d_'+d.k+(d.k==='use'?d.v:'');bake(sc,k,30,30,1,15,15,()=>dropArt(d.k,d.k==='item'?[GEAR[d.v.g].s,d.v.r,d.v.g]:d.v));
     const o=[sc.add.image(d.x,d.y,k).setScale(1/RES).setDepth(8)];if(d.k==='item'){o.unshift(sc.add.image(d.x,d.y,'glow').setTint(hexN(RAR[d.v.r].c)).setScale(.5/RES).setDepth(7));if(d.v.r>0){const bm=sc.add.image(d.x,d.y,'beam').setOrigin(.5,1).setTint(hexN(RAR[d.v.r].c)).setScale((.25+.08*d.v.r)/RES,(.35+.15*d.v.r)/RES).setDepth(7).setAlpha(.6);bm.isBeam=1;o.push(bm);if(!d.sp){d.sp=1;sfx('rare')}}}return{objs:o}});
    const y=d.y-7+Math.sin(t*4+d.x)*2;r.objs.forEach((o,i)=>{if(o.isBeam){o.setPosition(d.x,d.y+2).setAlpha(.45+.2*Math.sin(t*3));return}o.setPosition(d.x,y);if(i===0&&r.objs.length>1)o.setAlpha(.45+.25*Math.sin(t*5))})}
   for(const q of proj){const r=this.ens(q,()=>({objs:[sc.add.image(q.x,q.y,q.ball?'bball':'plate').setScale(1/RES).setDepth(25)]}));{const k=q.l0?q.l/q.l0:1;r.objs[0].setPosition(q.x,q.y+(k<.3&&!q.ball?(.3-k)*60:0)).setRotation(q.r).setScale(1.3/RES).setAlpha(k<.25?k*4:1)}if(q.toss&&Math.random()<.7)this.puff(q.x-Math.sign(q.vx)*8,q.y,'#dbe7f2',1)}
-  for(const q of eproj){const r=this.ens(q,()=>({objs:[sc.add.image(q.x,q.y,'slip').setScale(1/RES).setDepth(25)]}));r.objs[0].setPosition(q.x,q.y).setRotation(t*8)}
+  for(const q of eproj){const r=this.ens(q,()=>({objs:[sc.add.image(q.x,q.y,q.tex||'slip').setScale(1/RES).setDepth(25)]}));r.objs[0].setPosition(q.x,q.y);if(q.tex==='p_plane')r.objs[0].setFlipX(q.vx<0).setRotation(Math.sin(t*10)*.12);else r.objs[0].setRotation(t*8)}
   for(const [e,r] of this.reg)if(r.seen!==this.frame){r.objs.forEach(o=>o.destroy());this.reg.delete(e)}
   // npc markers and prompts
   let pr=null;for(const {n,mk} of this.npcs){const qs=Q.filter(q=>q.np===n.id),ready=qs.some(qReady),av=qs.some(qAvail)||(n.id==='rosa'&&P.job==='seeker'&&P.lvl>=10);
    mk.setVisible(ready||av);if(ready||av)mk.setTexture('mk_'+(ready?'?':'!'));if(Math.abs(P.x-n.x)<60)pr=n}
   this.prompt.setVisible(!!pr&&!paused);if(pr)this.prompt.setPosition(pr.x,GY-60);
   const dn=this.doors.find(po=>Math.abs(P.x-po.x)<44);this.promptD.setVisible(!!dn&&!paused);if(dn)this.promptD.setPosition(dn.x,GY-96);
+  soulSync(dt);
   // boss bar
   const bb=$('#bossbar');const showB=boss&&!boss.dead&&Math.abs(boss.x-P.x)<520;bb.style.display=showB?'block':'none';if(showB)$('#bossb').style.width=(100*Math.max(0,boss.hp)/boss.max)+'%'}
 };
@@ -1516,7 +1529,7 @@ function hud(){S=st();miniMap();{const h=evtChips();if(h!==hud.ev){hud.ev=h;$('#
  $('#skdot').style.display=P.sp>0?'block':'none';$('#stdot').style.display=P.ap>0?'block':'none';$('#dydot').style.display=dailyReady()?'block':'none';
  const J=JSK[P.job]||JSK.waiter,w=!!JSK[P.job];[['bs1',J[0],'s1'],['bs2',J[1],'s2'],['bs3',J[2],'s3']].forEach(([id,k,s])=>{const b=$('#'+id);if(b.firstChild.nodeValue!==BTN[k][0])b.firstChild.nodeValue=BTN[k][0];b.classList.toggle('lock',!w||!P.sk[k]);const c=b.querySelector('.cdv');const cd=P.cds[s];c.style.display=cd>0?'block':'none'});
  $('#buffs').innerHTML=P.buff>0?`<div>${P.job==='sport'?'Pump Up':'Smile'} ${Math.ceil(P.buff)}s</div>`:'';
- {const ql=Q.filter(qAct);$('#qp').classList.toggle('show',ql.length>0&&started&&!paused);const sig=ql.map(q=>q.id+':'+P.q[q.id]).join(',');if(sig!==hudQS){hudQS=sig;$('#qpn').textContent=ql.length;$('#qpl').innerHTML=ql.map(q=>{const r=qReady(q),n=Math.min(P.q[q.id],q.c);return `<div class="qq${r?' rd':''}"><img src="${monIcon(q.t)}" alt=""><div><b>${r?'✓ ':''}${q.n}</b><div class="qbar"><i style="width:${100*n/q.c}%"></i></div><small>${r?'Return to '+NPC[q.np].n:`${MT[q.t].n} ${n}/${q.c}${monWhere(q.t)?' · '+monWhere(q.t):''}`}</small></div></div>`}).join('')}}
+ {const ql=Q.filter(qAct);$('#qp').classList.toggle('show',ql.length>0&&started&&!paused);const sig=ql.map(q=>q.id+':'+P.q[q.id]).join(',')+(P.dlv?Math.ceil(P.dlv.t):'')+mapId+JSON.stringify(P.mk||{})+!!boss;if(sig!==hudQS){hudQS=sig;$('#qpn').textContent=ql.length;$('#qpl').innerHTML=ql.map(q=>{const r=qReady(q),n=Math.min(P.q[q.id],q.c);return `<div class="qq${r?' rd':''}"><img src="${monIcon(q.t)}" alt=""><div><b>${r?'✓ ':''}${q.n}</b><div class="qbar"><i style="width:${100*n/q.c}%"></i></div><small>${r?'Return to '+NPC[q.np].n:qLabel(q)}</small></div></div>`}).join('')}}
  {const ns=nextStep();P._ns=ns;['toss','spin','smile'].forEach((k,i)=>$('#bs'+(i+1)).classList.toggle('hint',w&&P.sk[k]>0&&!(P.used&&P.used[k])));document.querySelector('[data-m=skills]').classList.toggle('hint',w&&P.sp>0&&['toss','spin','smile'].some(k=>!P.sk[k]));
   $('#qt').innerHTML=(ns?`<div class="nx">➜ ${ns.t}</div>`:'')}}
 
@@ -1583,11 +1596,11 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&started&&P
 function begin(fresh,g,look){$('#title').style.display='none';modal.classList.remove('show');paused=false;unlockAudio();
  if(fresh||!P){P=newPlayer();if(g)P.g=g;if(look)P.look=look}if(!P.g)P.g='m';musicTh(MAPS[P.map]&&P.map!=='detention'?MAPS[P.map].th:'town');body();S=st();if(P.hp==null||P.hp<=0)P.hp=S.mhp;if(P.mp==null)P.mp=S.mmp;P.dead=0;started=true;evtHello();
  enter(MAPS[P.map]&&P.map!=='detention'?P.map:'town',P.map==='town'?300:80);
- if(!P.seenHelp){P.seenHelp=1;open(`<h2>Welcome to Grindstone City!</h2><p>You're a <b>Job Seeker</b>. Your weapon is a rolled-up newspaper. Everyday annoyances have come to life as monsters, and someone has to deal with them.</p>
- <p><b>Your goal:</b> reach level 10 on the Quad Lawn (door on the right), then come back here to <b>Manager Rosa</b> for your first real job. People with a <b>!</b> over their head have quests for you.</p>
+ if(!P.seenHelp){P.seenHelp=1;comic(()=>open(`<h2>Welcome to Grindstone City!</h2><p>You're a <b>Job Seeker</b> with a rolled-up newspaper and nothing to lose. <b>Mr. Monday</b> turned the city's chores into monsters, and nobody is stopping him.</p>
+ <p><b>Your goal:</b> get strong on the Quad Lawn (door on the right). At <b>level 10</b>, <b>Manager Rosa</b> or <b>Coach Bruno</b> will hire you. Then go after the Dean of Detention, Mr. Monday's man on campus. People with a <b>!</b> have quests for you.</p>
  <p><small>${touch?'Left side: move. ▲ talks to people, opens doors and climbs ropes. Right side: Jump, Attack and skills. ☕ and ⚡ are quick drinks.':'Arrows move. Up talks and opens doors. Space jumps. Z attacks. A, S, D use skills. Q and W drink. I, K and J open the Bag, Skills and Stats.'}</small></p>
- <div class="row"><button class="btn hot" data-a="close">Start working</button></div>`);ensureDaily();P.seen=Date.now()}
- else{const ot=fresh?0:overtime();ensureDaily();if(ot||!P.daily.cl)daily(ot)}}
+ <div class="row"><button class="btn hot" data-a="close">Start working</button></div>`));ensureDaily();P.seen=Date.now()}
+ else{const go=()=>{const ot=fresh?0:overtime();ensureDaily();if(ot||!P.daily.cl)daily(ot)};if(!(P.story&&P.story.comic))comic(go);else go()}}
 
 // ---------- faces: creator faces and emotes drawn over the toon head ----------
 const FA={maleAdventurer:{ey:67,my:75.3,sk:'#e7b788',nb:'#9a5530'},femaleAdventurer:{ey:65,my:73.8,sk:'#fad2ab',nb:'#a85a34',fx:[{r:[51.5,62,61.2,71],sp:[63,59],cls:'eye'}]},malePerson:{ey:66.6,my:79.2,sk:'#9c5635',mu:1,nb:'#2e2e36'},femalePerson:{ey:64.8,my:73.8,sk:'#b46f4f',nb:'#2e2e36',fx:[{r:[54,65,56.6,60.6],sp:[49,64],any:1,cls:'brow'}]}};
@@ -1660,10 +1673,192 @@ function creator(g){CL=CL||{b:g==='f'?'femaleAdventurer':'maleAdventurer',hair:'
 function pickHero(){const card=(g,n,lab)=>`<button class="pick" data-g="${g}"><span class="pv" style="background-image:url(assets/chars/${n}.png)"></span><b>${lab}</b></button>`;
  $('#title').style.display='none';open(`<h2>Choose your hero</h2><p>Same skills and stats either way. Pick the one you like.</p><div class="row picks">${card('m','maleAdventurer','Alex')}${card('f','femaleAdventurer','Sam')}</div><div class="row"><button class="btn alt" data-a="unpick">Back</button></div>`);
  mbox.querySelectorAll('.pick').forEach(b=>b.onclick=()=>{sfx('ok');begin(true,b.dataset.g)})}
+
+// ---------- soul update: story, monster attacks, surprises, hero voice, big moments ----------
+let haz=[];const SO={lv:0,idle:0,lowCd:0,rushCd:R(150,230),rushT:0,eliteCd:60,bub:null,bubT:0,callT:0,cine:0,lastMap:''};
+const HUNT=()=>map&&!map.safe&&mapId!=='pq'&&mapId!=='detention';
+const said=k=>{P.said=P.said||{};if(P.said[k])return true;P.said[k]=1;return false};
+// the hero thinks out loud
+function think(s,key){if(!P||P.dead)return;if(key&&said(key))return;SO.bub={s,t:3.2};SO.bubNew=1}
+const LOWHP=['I need a coffee. A real one.','This is NOT in my job description.','Should have stayed in bed.','Is it 5 o\'clock yet?','I want to speak to a manager.'];
+const IDLE=['...is it 5 o\'clock yet?','I could be napping right now.','Living the dream. Allegedly.','My resume is going to be SO long.'];
+const MAPLINE={lawn:'Coffee cups with legs. Sure. Why not.',library:'Shh... the books bite in here.',dorms:'Smells like pizza and broken dreams.',detention:'Detention. Again. Like school, but with more yelling.'};
+// ----- monster signature moves -----
+const ATK={coffee:{r:220,cd:[3,5],w:.6,call:'Pfft!'},pigeon:{r:200,cd:[3.5,5.5],w:.55,call:'Coo!'},homework:{r:330,cd:[2.6,4.2],w:.55,call:'Due today!'},book:{r:150,cd:[2.4,3.8],w:.5,call:'Shh!'},
+ zombie:{r:150,cd:[3,4.5],w:.7,call:'Braaains... and coffee'},pizza:{r:300,cd:[3,4.5],w:.65,call:'Free delivery!'},clock:{r:170,cd:[3.4,5],w:.85,call:'RIIING!'}};
+function monAct(m,dt,dx,ady,ag){const T=m.T,A=ATK[m.t];if(!A||P.dead)return;
+ m.acd=(m.acd==null?R(1,2.5):m.acd)-dt*(m.mini?1.6:1);
+ if(m.lunge>0){m.lunge-=dt;m.x+=m.ld*(m.t==='zombie'?260:380)*dt}
+ if(m.chg>0){m.chg-=dt;m.x+=m.ld*440*dt;if(Math.random()<dt*25)puff(m.x-m.ld*16,m.y-4,'#e6dcc8',1)}
+ if(m.sw>0){m.sw-=dt;const k=1-m.sw/1;m.x+=m.ld*230*dt;m.y=Math.min(m.y+Math.sin(k*Math.PI)*(m.dip||60),m.y+120)}
+ if(m.wind>0){m.wind-=dt;m.dir=Math.sign(dx)||m.dir;if(m.wind<=0)monFire(m,dx);return}
+ if(!ag||m.acd>0||Math.abs(dx)>A.r||ady>(T.fly?140:80)||m.lunge>0||m.chg>0||m.sw>0)return;
+ m.wind=A.w*(m.mini?.8:1);m.acd=R(A.cd[0],A.cd[1]);if(Math.random()<.35||m.mini)say(m.x,m.y-T.h-30,A.call,'#ffe0a0',14,-20)}
+function monFire(m,dx){const T=m.T,d=Math.sign(dx)||m.dir,dmg=matk(T.l)*(m.dm||1);m.ld=d;
+ switch(m.t){
+ case 'coffee':{const n=m.mini?3:1;for(let i=0;i<n;i++)eproj.push({x:m.x+d*10,y:m.y-T.h*.8,vx:cl(dx/.75,-300,300)*(1+(i-1)*.25*(n>1)),vy:-330,l:3,d:dmg*.8,tex:'p_coffee',splat:1,gy:m.base});sfx('whiff');break}
+ case 'homework':{const n=m.mini?3:1;for(let i=0;i<n;i++)eproj.push({x:m.x,y:m.y-T.h*.6-i*14,vx:d*(250+i*30),vy:0,nog:1,l:2.4,d:dmg*.75,tex:'p_plane'});sfx('toss');break}
+ case 'pigeon':m.sw=1;m.dip=Math.max(30,(P.y-20)-m.y);break;
+ case 'book':case 'zombie':m.lunge=m.t==='book'?.35:.5;if(m.t==='book')m.hop=.35;break;
+ case 'pizza':m.chg=.75;break;
+ case 'clock':{fxAdd({ring:2,x:m.x,y:m.base,l:.5});shake=Math.max(shake,2);sfx('miss');if(P.og&&Math.abs(dx)<(m.mini?240:160)&&Math.abs(P.y-m.base)<20)hurt(dmg*1.1,m.x);break}}}
+function monTouch(m){if(m.t==='zombie'&&m.lunge>0){P.slow=2.2;say(P.x,P.y-80,'Grabbed!','#b6ff9a',15);think('Ew. It grabbed my sleeve.','grab')}}
+function addPuddle(x,y){const ok=y>=GY-1||map.pl.some(pl=>!pl.gr&&Math.abs(pl.y-y)<3&&x>pl.x&&x<pl.x+pl.w);haz.push({x,y:ok?y:GY,l:2.6});puff(x,ok?y:GY,'#a5653a',6)}
+// ----- surprises: Employee of the Month, shiny monsters, rush hour, mini-bosses -----
+const MINI={lawn:{t:'coffee',n:'Big Mug, the Overflowing',sub:'Has not been washed since 2009',k:2.3},library:{t:'book',n:'The Overdue Tome',sub:'Forty years late. Very angry about it.',k:2.2},dorms:{t:'pizza',n:'Pizza Box King',sub:'Rules the dorms. Smells like it.',k:2.2}};
+const MINIK=40;
+function scaleMon(m,k){m.T=Object.assign({},m.T,{w:m.T.w*k,h:m.T.h*k});m.sc=k}
+function soulSpawn(m){if(!HUNT()||m.T.boss)return;const r=Math.random();
+ if(r<1/70){m.shiny=1;return}
+ if(SO.eliteCd<=0&&!mons.some(o=>o.elite&&!o.dead)&&r<.09){SO.eliteCd=R(90,150);m.elite=1;m.max=m.hp=m.max*6;m.dm=1.6;scaleMon(m,1.45);m.angry=0;
+  setTimeout(()=>{if(!m.dead){toast(`⭐ <b>An Employee of the Month appeared!</b><br><small>A golden ${m.T.n} with a crown. It drops great loot.</small>`,3600);sfx('rare');think('Employee of the Month? Not on my watch.','elite1')}},300)}}
+function spawnExtra(t,x,pi=0){map.sp.push([t,pi,x]);spawn(map.sp.length-1);map.sp.pop();const nm=mons[mons.length-1];nm.i=-1;return nm}
+function startRush(){const types=[...new Set(map.sp.map(s=>s[0]))];const t=types[RI(0,types.length-1)];SO.rushT=20;
+ bossWarn('RUSH HOUR!',`A swarm of ${MT[t].n}s is coming. +50% EXP for 20 seconds`);think('Rush hour. Of course it is.','rush1');
+ for(let i=0;i<6;i++){const x=cl(P.x+(i%2?1:-1)*R(180,420),60,map.w-60);setTimeout(()=>{if(SO.rushT>0&&HUNT()){const nm=spawnExtra(t,x);nm.angry=6;puff(nm.x,nm.y-20,'#fff',8)}},i*250)}}
+function startMini(){const D=MINI[mapId];if(!D||mons.some(o=>o.mini&&!o.dead))return;const x=cl(P.x+(P.x<map.w/2?1:-1)*360,120,map.w-120);
+ const m=spawnExtra(D.t,x);m.mini=1;m.nm=D.n;m.max=m.hp=mhp(MT[D.t].l+3)*6;m.dm=1.8;m.angry=99;scaleMon(m,D.k);boss=m;
+ $('#bossbar span').textContent=`Mini-boss · ${D.n}`;$('#bossbar').className='';bossIntro(m,D.n,D.sub,'Mini-boss')}
+// ----- big moments -----
+function bossIntro(m,name,sub,lab){const sc=V.sc;if(!sc)return;const cam=sc.cameras.main,z0=cam.zoom;hitStop=Math.max(hitStop,2.1);SO.cine=2.1;
+ try{cam.stopFollow();cam.pan(m.x,m.y-m.T.h*(m.sc||1)*.5,450,'Sine.easeInOut');cam.zoomTo(z0*1.45,450,'Sine.easeInOut');cam.shake(300,.004)}catch(e){}
+ const c=$('#bcard');c.innerHTML=`<small>${lab}</small><b>${name}</b><i>${sub}</i>`;c.classList.remove('on');void c.offsetWidth;c.classList.add('on');warnSnd();
+ setTimeout(()=>{try{cam.zoomTo(z0,400,'Sine.easeInOut');const UP=map.up||0;cam.startFollow(V.pl,true,.14,UP?.12:1,0,UP?20:30)}catch(e){}},1700)}
+function bigFinish(m,word){const sc=V.sc;hitStop=Math.max(hitStop,.7);shake=6;try{const cam=sc.cameras.main;cam.flash(260,255,255,255);const z0=cam.zoom;cam.zoomTo(z0*1.25,120);setTimeout(()=>cam.zoomTo(z0,500,'Sine.easeOut'),700)}catch(e){}
+ say(m.x,m.y-m.T.h-20,word,'#ffe14d',34,-50);for(const c of ['#ff5a7a','#ffe14d','#4fd3ff','#7dff9a'])puff(m.x+R(-30,30),m.y-m.T.h/2,c,14)}
+function callout(s,sub){const c=$('#callout');c.innerHTML=`<b>${s}</b>${sub?`<small>${sub}</small>`:''}`;c.classList.remove('on');void c.offsetWidth;c.classList.add('on')}
+const COMBO={10:['OVERTIME!','10 hits in a row'],25:['PROMOTION!','25 combo'],50:['EMPLOYEE OF THE MONTH!','50 combo'],100:['CEO MODE!','100 combo. Take a vacation.']};
+function comboCall(){const c=COMBO[P.combo];if(c){callout(c[0],c[1]);sfx('rare');if(P.combo===25)think('I\'m in the zone!','zone')}}
+function ceremony(html){close();paused=false;hitStop=1.9;P.cheerT=2;const sc=V.sc;try{sc.cameras.main.flash(300,255,240,200)}catch(e){}
+ callout('PROMOTED!','You got your first real job');if(!jingle())sfx('lvl');
+ for(let i=0;i<6;i++)setTimeout(()=>{for(const c of ['#ff5a7a','#ffe14d','#4fd3ff','#7dff9a','#b47ad6'])puff(P.x+R(-160,160),P.y-R(60,160),c,6)},i*220);
+ for(const {n} of (V.npcs||[]))if(Math.abs(n.x-P.x)<700)say(n.x,GY-70,['Congrats!','Woo!','Hired!','Proud of you!'][RI(0,3)],'#fff',15,-30);
+ setTimeout(()=>{open(html);think('A real job! Mom will be so proud.','job')},1800)}
+// ----- story: Mr. Monday -----
+function mondayArt(ang){// a giant angry calendar page, drawn in code
+ cx.save();cx.rotate(ang||0);
+ cx.fillStyle='rgba(0,0,0,.18)';rr(-46,-58,96,118,10);cx.fill();
+ rr(-48,-62,96,118,10);cx.fillStyle='#fffdf6';cx.fill();cx.lineWidth=3;cx.strokeStyle=INK;cx.stroke();
+ cx.save();rr(-48,-62,96,118,10);cx.clip();cx.fillStyle='#e0364a';cx.fillRect(-48,-62,96,30);cx.fillStyle='#b8202f';cx.fillRect(-48,-36,96,4);cx.restore();
+ cx.fillStyle='#fff';cx.font='700 17px Fredoka,sans-serif';cx.textAlign='center';cx.fillText('MONDAY',0,-41);
+ for(const x of [-30,-10,10,30]){cx.strokeStyle='#8a8aa0';cx.lineWidth=3;cx.beginPath();cx.arc(x,-64,5,Math.PI*.9,Math.PI*2.1);cx.stroke()}
+ cx.strokeStyle='#d8d2c0';cx.lineWidth=1;for(let i=0;i<4;i++){cx.beginPath();cx.moveTo(-40,10+i*11);cx.lineTo(40,10+i*11);cx.stroke()}
+ eye2(-16,-12,1.5,'mad');eye2(16,-12,1.5,'mad');
+ cx.strokeStyle=INK;cx.lineWidth=2.6;cx.lineCap='round';cx.beginPath();cx.arc(0,14,10,Math.PI+.5,-.5);cx.stroke();
+ cx.fillStyle='#2f3d8a';cx.beginPath();cx.moveTo(-6,26);cx.lineTo(6,26);cx.lineTo(9,50);cx.lineTo(0,58);cx.lineTo(-9,50);cx.closePath();cx.fill();cx.fillStyle='#24306e';cx.fillRect(-6,22,12,6);
+ cx.strokeStyle=INK;cx.lineWidth=4;for(const s of [-1,1]){cx.beginPath();cx.moveTo(s*48,0);cx.quadraticCurveTo(s*66,-10,s*70,-34);cx.stroke();ell(s*70,-36,5,5,'#fffdf6')}
+ cx.restore()}
+function mondayPic(w=140,h=150){const c=olDraw(null,w,h,w/2,h/2+6,2,1.6,()=>mondayArt(-.05));return c.toDataURL()}
+function panelBase(W,H,top,bot){const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,top);g.addColorStop(1,bot);cx.fillStyle=g;cx.fillRect(0,0,W,H)}
+function bubble(x,y,w,h,s,tx,ty){cx.fillStyle='#fff';cx.strokeStyle=INK;cx.lineWidth=2.5;rr(x,y,w,h,12);cx.fill();cx.stroke();cx.beginPath();cx.moveTo(x+w*.3,y+h-1);cx.lineTo(tx,ty);cx.lineTo(x+w*.45,y+h-1);cx.closePath();cx.fill();cx.stroke();cx.fillStyle='#fff';cx.fillRect(x+w*.3+2,y+h-4,w*.15-4,5);
+ cx.fillStyle=INK;cx.font='700 15px Fredoka,sans-serif';cx.textAlign='center';const L=s.split('\n');L.forEach((l,i)=>cx.fillText(l,x+w/2,y+h/2+5-(L.length-1)*9+i*18))}
+function skyline(W,base,col){cx.fillStyle=col;let x=-10;let k=0;while(x<W){const w=30+((k*37)%40),h=50+((k*53)%90);cx.fillRect(x,base-h,w,h);cx.fillStyle='rgba(255,220,140,.5)';for(let yy=base-h+8;yy<base-8;yy+=14)for(let xx=x+6;xx<x+w-6;xx+=10)if((xx+yy+k)%3)cx.fillRect(xx,yy,4,6);cx.fillStyle=col;x+=w+4;k++}}
+const COMIC=[
+ {cap:'Monday, 8:59 AM. Job rejection letter number 99 arrives.',draw:(W,H)=>{panelBase(W,H,'#f7e9d3','#ecd5b5');cx.fillStyle='#bfe3ff';rr(30,24,120,84,6);cx.fill();cx.strokeStyle='#8a6a4a';cx.lineWidth=5;cx.stroke();cx.beginPath();cx.moveTo(90,24);cx.lineTo(90,108);cx.moveTo(30,66);cx.lineTo(150,66);cx.stroke();
+   cx.fillStyle='#9a6a42';cx.fillRect(0,H-50,W,50);cx.fillStyle='#7a5032';cx.fillRect(0,H-50,W,6);
+   for(let i=0;i<9;i++){cx.save();cx.translate(250+R(-6,6),H-56-i*9);cx.rotate(R(-.08,.08));cx.fillStyle=i%2?'#fffaf0':'#f3ecdc';cx.strokeStyle='#b8ab92';cx.lineWidth=1;cx.fillRect(-46,-8,92,9);cx.strokeRect(-46,-8,92,9);cx.restore()}
+   cx.save();cx.translate(400,H-112);cx.rotate(.12);cx.fillStyle='#fffdf6';cx.strokeStyle=INK;cx.lineWidth=2;rr(-70,-62,140,124,4);cx.fill();cx.stroke();cx.fillStyle='#7a7a90';cx.font='600 10px Fredoka,sans-serif';cx.textAlign='left';cx.fillText('Dear Applicant #99,',-58,-40);cx.fillText('We regret to inform you',-58,-26);cx.fillText('that the position of',-58,-13);cx.fillText('"anything" is filled.',-58,0);
+   cx.rotate(-.35);cx.strokeStyle='#d4283c';cx.lineWidth=3;rr(-56,14,112,30,5);cx.stroke();cx.fillStyle='#d4283c';cx.font='700 20px Fredoka,sans-serif';cx.textAlign='center';cx.fillText('REJECTED',0,37);cx.restore();
+   cx.save();cx.translate(120,H-50);rr(-16,-34,32,34,5);cx.fillStyle='#fff';cx.fill();cx.strokeStyle=INK;cx.lineWidth=2;cx.stroke();face2(0,-18,.8,'','sad');cx.restore()}},
+ {cap:'Then a voice boomed over Grindstone City.',say:'From now on, EVERY day\nis MONDAY. Forever!',draw:(W,H)=>{panelBase(W,H,'#3b2a6a','#e9787a');skyline(W,H,'#2a1d40');cx.save();cx.translate(W*.62,H*.5+10);cx.scale(1.15,1.15);mondayArt(-.06);cx.restore();bubble(24,22,250,70,'From now on, EVERY day\nis MONDAY. Forever!',W*.5,H*.38)}},
+ {cap:'And all of the city\'s chores came alive.',draw:(W,H)=>{panelBase(W,H,'#a8dcff','#e6f6ff');cx.fillStyle='#7ccf62';cx.fillRect(0,H-40,W,40);cx.fillStyle='#5aa848';cx.fillRect(0,H-40,W,5);
+   const put=(t,x,y,k,ph)=>{const d=MSZ[t];const c=olDraw(null,d[0]*k,d[1]*k,d[2]*k,d[3]*k,2,1.4,()=>{cx.scale(k,k);monShape(t,ph,0)});cx.drawImage(c,x-d[2]*k,y-d[3]*k,d[0]*k,d[1]*k)};
+   put('coffee',110,H-40,2,1.2);put('homework',250,H-60,1.9,2);put('clock',400,H-40,2,.5)}},
+ {cap:'Nobody is hiring heroes. So you hire yourself.',draw:(W,H)=>{panelBase(W,H,'#ffd58a','#ff9a7a');cx.fillStyle='rgba(255,255,255,.55)';cx.beginPath();cx.arc(W*.5,H-30,110,Math.PI,0);cx.fill();skyline(W,H,'rgba(120,60,90,.45)');
+   try{if(TOON.maleAdventurer){const hl=tsHeroLook(),sh=toonSheet({base:hl.base,c:hl.c,face:hl.face}),k=1.6;const c=olDraw(null,TFW*k,TFH*k,TOX*k,TOY*k,2,1.1,()=>{cx.scale(k,k);toonFrame(sh,{base:hl.base,tool:hl.tool,hat:hl.hat,hatc:hl.hatc,waiter:hl.waiter},'idle',1)});cx.drawImage(c,W*.5-TOX*k,H-12-TOY*k,TFW*k,TFH*k)}}catch(e){console.error(e)}
+   bubble(W*.5+60,20,200,58,'Fine. I\'ll do it.\nFor the dental plan.',W*.5+30,H*.45)}}];
+let CM=null;
+function comic(done){P.story=P.story||{};P.story.comic=1;CM={i:0,done,pics:COMIC.map(p=>{const W=520,H=230,c=document.createElement('canvas');c.width=W*2;c.height=H*2;const g=c.getContext('2d');const old=cx;cx=g;g.setTransform(2,0,0,2,0,0);try{p.draw(W,H)}catch(e){console.error('comic '+e.message)}cx=old;return c.toDataURL()})};comicShow()}
+function comicShow(){const p=COMIC[CM.i],last=CM.i===COMIC.length-1;
+ open(`<div class="comic"><img src="${CM.pics[CM.i]}" alt=""><p class="cap">${p.cap}</p><div class="dots">${COMIC.map((_,i)=>`<i class="${i===CM.i?'on':''}"></i>`).join('')}</div></div><div class="row"><button class="btn hot" data-a="cnext">${last?'Start working ▶':'Next ▶'}</button>${last?'':'<button class="btn alt" data-a="cskip">Skip</button>'}</div>`);sfx('door')}
+function comicNext(skip){if(!CM)return close();CM.i++;if(skip||CM.i>=COMIC.length){const d=CM.done;CM=null;close();d&&d();return}comicShow()}
+function mondayMemo(){if(P.story&&P.story.memo)return;P.story=P.story||{};P.story.memo=1;
+ open(`<h2>📎 A memo flutters down...</h2><div class="memo"><img src="${mondayPic()}" alt=""><div><b>FROM: Mr. Monday</b><p>"So you expelled my Dean. Cute. He was only middle management.</p><p>Downtown is MY office. My managers there don't do detention. They do <b>performance reviews</b>.</p><p>See you on Monday. It's always Monday."</p></div></div><div class="row"><button class="btn hot" data-a="close">Bring it on</button></div>`);sfx('rare')}
+// ----- NPCs remember what you did -----
+const deanDown=()=>(P.bossKills||0)>0,qd=id=>P.q[id]===-1;
+const MEM={
+ joe:[['q1',()=>qd('q1'),'Hey, it\'s the Lid Patrol kid! My trash cans have been quiet ever since.'],['mop',()=>qd('x2'),'My mop! I\'ve named it Margaret. Don\'t tell anyone.'],['dean',deanDown,'Heard you expelled the Dean. I\'ll mop his office. Gladly. Slowly.'],['jw',()=>P.job==='waiter','A waiter, huh? Don\'t drop plates on my clean floor.'],['js',()=>P.job==='sport','A Sportsman! Can you carry my mop bucket? Kidding. Unless...']],
+ rosa:[['js',()=>P.job==='sport','You picked the gym? Fine. My coffee is still better than Bruno\'s protein shakes.'],['elite',()=>(P.elites||0)>0,'You beat an Employee of the Month? I\'ve been trying to win that title for years.'],['dean',deanDown,'Free coffee for the one who expelled the Dean! ...Okay, it\'s 10% off.'],['monday',()=>P.story&&P.story.memo,'A memo from Mr. Monday? He cancelled my weekends in 1997. Go get him.']],
+ bruno:[['jw',()=>P.job==='waiter','A waiter. Okay. Carrying plates is also cardio, I guess.'],['whistle',()=>qd('x3'),'My whistle! Now I can blow it at people who skip leg day.'],['dean',deanDown,'You took down the Dean! That\'s a gold medal effort, kid!'],['mini',()=>(P.minis||0)>0,'You beat a mini-boss? Show me those arms. ...Nice.']],
+ plum:[['glasses',()=>qd('x1'),'I can see again! Oh. You look... different than I imagined. Heroic! Yes.'],['q5',()=>qd('q5'),'You freed the zombie interns! They finally got paid. In exposure.'],['dean',deanDown,'The Dean is gone... but he answered to someone. Someone with a calendar. Mr. Monday.']],
+ shop:[['died',()=>(P.deaths||0)>=3,'You keep passing out out there. I\'m putting your photo on the coffee ad.'],['rich',()=>P.gold>=5000,'Big spender! Want the deluxe coffee? Same coffee, fancier cup.'],['hot',()=>qd('x0'),'Joe says the coffee was hot! A first in company history.']],
+ cocoa:[['mug',()=>(P.minis||0)>0,'You beat a mini-boss? Big Mug owed me a refill.'],['dean',deanDown,'Without the Dean, the snowman is out of detention! He says thanks.']],
+ pip:[['shiny',()=>Object.keys(P.shiny||{}).length>0,'A shiny monster! My hamster saw it too. He is now unbearable.']],
+ vee:[['pq',()=>(P.pqBest||0)>=20,'Your Snowball Rush score is on my fridge. Next to my mom\'s.']],
+ mira:[['dean',deanDown,'Expelling the Dean? Iconic. Come by for a victory haircut.']]};
+const NPCX={plum:['Mr. Monday? A legend. He invented the 8 AM lecture.'],cocoa:['Since Mr. Monday showed up, nobody takes weekends. Except me. I\'m on cocoa time.'],joe:['I\'ve seen a lot of Mondays. This one just never left.'],shop:['Rumor says golden monsters drop the good stuff.'],gus:['Mr. Monday tried to cancel the festival. I wrapped his memo. He was not happy.']};
+function memLine(id){P.mem=P.mem||{};for(const [k,c,l] of MEM[id]||[]){if(!P.mem[id+k]&&c()){P.mem[id+k]=1;return l}}
+ const x=NPCX[id];if(x&&(P.talk[id]||0)%3===0)return x[RI(0,x.length-1)];return null}
+// ----- new kinds of quests -----
+const FIND={x1:{map:'lawn',x:2255,y:165,n:'Plum\'s reading glasses'},x2:{map:'library',x:420,y:-130,n:'Joe\'s mop'},x3:{map:'dorms',x:1150,y:-120,n:'Bruno\'s whistle'}};
+Q.push(
+ {id:'x0',np:'shop',k:'dlv',to:'joe',tm:28,n:'Hot Delivery',l:2,t:'coffee',c:1,ex:180,g:120,it:{pot1:5},d:'Janitor Joe wants his coffee HOT. He\'s on the Quad Lawn. You have 28 seconds. Run!',ok:'He said it was hot? First time in company history. Here, take some coffee for yourself.'},
+ {id:'x1',np:'plum',k:'find',t:'pigeon',c:1,l:3,n:'Lost Glasses',ex:300,g:150,it:{vb:2},d:'A pigeon stole my reading glasses and dropped them somewhere high on the Quad Lawn. Climb up and look around!',ok:'My glasses! Now I can finally read the essay from 1998.'},
+ {id:'x4',np:'plum',k:'mini',map:'lawn',t:'coffee',c:1,l:5,n:'Something Is Brewing',ex:900,g:400,it:{vp:1},d:`Something HUGE is brewing on the Quad Lawn. Defeat enough monsters there and it will show itself. Then defeat it.`,ok:'Big Mug, defeated! The lawn smells less like burnt coffee already.'},
+ {id:'x5',np:'pip',k:'shiny',t:'pigeon',c:1,l:3,n:'Shiny Hunter',ex:600,g:300,it:{vp:1},d:'Some monsters are born shiny. Very rare! They sparkle. Catch one for me, I want to see.',ok:'SO sparkly! My hamster is jealous. Take this voucher.'},
+ {id:'x2',np:'joe',k:'find',t:'book',c:1,l:6,n:'The Lost Mop',ex:900,g:300,it:{vp:1},d:'Somebody took my mop to the very TOP of the Library Stacks. Climb the ropes all the way up and bring it back.',ok:'Margaret! I mean, my mop. Thanks, kid.'},
+ {id:'x6',np:'shop',k:'elite',t:'coffee',c:1,l:6,n:'Employee of the Month',ex:1200,g:500,item:1,d:'Sometimes a golden monster with a crown shows up. Employee of the Month. Defeat one and the good loot is yours.',ok:'You beat one! Here, the store\'s finest. Don\'t ask where I got it.'},
+ {id:'x3',np:'bruno',k:'find',t:'pizza',c:1,l:11,n:'Lost Whistle',ex:2500,g:500,it:{vg:1},d:'I dropped my whistle from the roof of the Dorm Tower. Well, ON the roof. Climb to the top floor and find it.',ok:'There it is! *TWEEEET* Good hustle!'},
+ {id:'x7',np:'plum',k:'mini',map:'dorms',t:'pizza',c:1,l:12,n:'The King of the Dorms',ex:3500,g:800,item:1,d:'A Pizza Box King rules the Dorm Tower. Defeat enough monsters there and he will come out. Dethrone him.',ok:'Long live... nobody! The dorms are free.'});
+function qLabel(q){const n=Math.min(P.q[q.id]||0,q.c);
+ if(q.k==='dlv')return P.dlv&&P.dlv.q===q.id?`Bring the coffee to ${NPC[q.to].n}: ${Math.ceil(P.dlv.t)}s left!`:`The coffee went cold. Talk to ${NPC[q.np].n} for a fresh one`;
+ if(q.k==='find')return`Find ${FIND[q.id].n} · ${MAPS[FIND[q.id].map].n}`;
+ if(q.k==='elite')return'Defeat an Employee of the Month (golden, with a crown)';
+ if(q.k==='shiny')return'Defeat a shiny monster (it sparkles)';
+ if(q.k==='mini'){const D=MINI[q.map],left=Math.max(0,MINIK-((P.mk||{})[q.map]||0)%MINIK);return mons.some(o=>o.mini&&!o.dead)&&mapId===q.map?`Defeat ${D.n}!`:`${D.n} shows up after ${left} more ${MAPS[q.map].n} monsters`}
+ return`${MT[q.t].n} ${n}/${q.c}${monWhere(q.t)?' · '+monWhere(q.t):''}`}
+function qAccept(v){const q=Q.find(o=>o.id===v);if(q.k==='dlv'){P.dlv={q:v,t:q.tm};think('Hot coffee, coming through!')}else think(['On it, boss.','Another day, another quest.','Sure. Adding it to my to-do list.'][RI(0,2)])}
+function dlvTalk(id){const d=P.dlv;if(!d)return null;const q=Q.find(o=>o.id===d.q);if(q.to!==id)return null;P.q[q.id]=1;P.dlv=null;sfx('rare');hudQS='';toast(`Delivered! Go back to <b>${NPC[q.np].n}</b>.`);return'Ahh, HOT coffee! Nobody brings me hot coffee. Tell Benny he\'s a legend.'}
+function qiArt(){cx.save();cx.scale(1.2,1.2);ell(0,0,9,9,'rgba(255,240,140,.55)');rr(-6,-6,12,12,3);cx.fillStyle='#ffe14d';cx.fill();cx.strokeStyle=INK;cx.lineWidth=1.4;cx.stroke();cx.fillStyle=INK;cx.font='700 10px Fredoka,sans-serif';cx.textAlign='center';cx.fillText('?',0,4);cx.restore()}
+function soulFind(d){const q=Q.find(o=>o.id===d.q);if(qAct(q)&&P.q[q.id]<1){P.q[q.id]=1;hudQS='';sfx('rare');toast(`Found <b>${FIND[q.id].n}</b>!<br><small>Bring it back to ${NPC[q.np].n}</small>`,3200);think('Found it! Do I get a finder\'s fee?')}}
+function placeFinds(){for(const id in FIND){const f=FIND[id],q=Q.find(o=>o.id===id);if(f.map===mapId&&qAct(q)&&P.q[id]<1&&!drops.some(d=>d.k==='qi'&&d.q===id))drops.push({k:'qi',q:id,v:id,x:f.x,y:f.y-12,gy:f.y-12,vy:0,t:1})}}
+// ----- hooks -----
+function soulEnter(id){haz=[];SO.rushT=0;SO.rushCd=R(120,220);
+ if(id==='detention')setTimeout(()=>{const b=mons.find(o=>o.T.boss);if(b&&!b.dead)bossIntro(b,'The Dean of Detention','Has never smiled. Not once. Not even at his own birthday.','Boss · Lv 15');think(MAPLINE.detention,'mapdetention')},700);
+ else if(MAPLINE[id])setTimeout(()=>think(MAPLINE[id],'map'+id),900);
+ setTimeout(placeFinds,50)}
+function soulKill(m){P.mk=P.mk||{};
+ if(HUNT()&&!m.mini&&m.i!==-1){P.mk[mapId]=(P.mk[mapId]||0)+1;if(MINI[mapId]&&P.mk[mapId]%MINIK===0)setTimeout(startMini,600)}
+ if(SO.rushT>0)setTimeout(()=>gain(Math.round(mexp(m.T.l)*.5)),50);
+ if(!(P.kills>0)&&!m.T.boss)setTimeout(()=>think('Sorry, little guy. Nothing personal. It\'s business.','kill1'),400);
+ if(m.elite){P.elites=(P.elites||0)+1;bigFinish(m,'FIRED!');gain(mexp(m.T.l)*6);for(let i=0;i<4;i++)drops.push(mkDrop(m,{k:'coin',v:Math.round(m.T.l*8+10),vx:R(-160,160)}));drops.push(mkDrop(m,{k:'item',v:rollItem(m.T.l,1)}));drops.push(mkDrop(m,{k:'use',v:'vp'}));qBump('elite')}
+ if(m.shiny){P.shiny=P.shiny||{};const first=!P.shiny[m.t];P.shiny[m.t]=1;gain(mexp(m.T.l)*3);drops.push(mkDrop(m,{k:'item',v:rollItem(m.T.l,1)}));toast(`✦ <b>Shiny ${m.T.n}!</b><br><small>${first?'A shiny star was added to its Monster Book card.':'Lucky you.'}</small>`,3200);sfx('rare');think('Ooh, shiny. Collector\'s edition.','shiny1');qBump('shiny')}
+ if(m.mini){P.minis=(P.minis||0)+1;bigFinish(m,'DISMISSED!');boss=null;gain(mexp(m.T.l)*16);for(let i=0;i<6;i++)drops.push(mkDrop(m,{k:'coin',v:Math.round(m.T.l*12+20),vx:R(-200,200)}));drops.push(mkDrop(m,{k:'use',v:'vg'}));drops.push(mkDrop(m,{k:'item',v:rollItem(m.T.l+2,2)}));
+  setTimeout(()=>think('Clocked out. Permanently.'),1200);for(const q of Q)if(q.k==='mini'&&q.map===mapId&&qAct(q)&&P.q[q.id]<1){P.q[q.id]=1;hudQS='';toast(`Quest ready: <b>${q.n}</b><br><small>Go back to ${NPC[q.np].n}</small>`,3500)}}
+ if(m.T.boss){bigFinish(m,'EXPELLED!');setTimeout(()=>think('Class dismissed.'),1300);if(!(P.story&&P.story.memo))setTimeout(()=>{if(!P.dead)mondayMemo()},4200)}}
+function qBump(k){for(const q of Q)if(q.k===k&&qAct(q)&&P.q[q.id]<1){P.q[q.id]=1;hudQS='';toast(`Quest ready: <b>${q.n}</b><br><small>Go back to ${NPC[q.np].n}</small>`,3500)}}
+function soulTick(dt){if(!P)return;SO.eliteCd-=dt;if(P.slow>0)P.slow-=dt;
+ if(SO.lv&&P.lvl>SO.lv){if(P.lvl===2)think('Level 2! Putting that on my resume.','lv2');else if(P.lvl===5)think('Level 5. Halfway to employable.','lv5');else if(P.lvl===10)think('Level 10! Somebody hire me!','lv10');else if(P.lvl===15)think('Level 15. I deserve a raise.','lv15')}SO.lv=P.lvl;
+ for(const h of haz){h.l-=dt;if(P.og&&!P.dead&&Math.abs(P.y-h.y)<6&&Math.abs(P.x-h.x)<24&&h.l<2.4)hurt(matk(Math.max(1,P.lvl-1))*.5,h.x)}haz=haz.filter(h=>h.l>0);
+ if(P.dlv){P.dlv.t-=dt;if(P.dlv.t<=0){P.dlv=null;hudQS='';toast('The coffee went cold! Talk to <b>Benny</b> for a fresh one.',3500);think('Cold coffee. A true tragedy.')}}
+ const S_=st();if(!P.dead&&P.hp<S_.mhp*.25){SO.lowCd-=dt;if(SO.lowCd<=0){SO.lowCd=45;think(LOWHP[RI(0,LOWHP.length-1)])}}
+ if(Math.abs(P.vx)<5&&!P.dead){SO.idle+=dt;if(SO.idle>25){SO.idle=-40;think(IDLE[RI(0,IDLE.length-1)])}}else SO.idle=Math.min(SO.idle,0)+0;if(Math.abs(P.vx)>5&&SO.idle>0)SO.idle=0;
+ if(SO.rushT>0)SO.rushT-=dt;
+ if(HUNT()&&!boss){SO.rushCd-=dt;if(SO.rushCd<=0){SO.rushCd=R(170,260);if(((P.mk||{})[mapId]||0)>=8)startRush()}}
+ if(SO.bub)SO.bub.t-=dt;if(SO.bub&&SO.bub.t<=0)SO.bub=null}
+function soulBake(sc){BAKE_OL=[INK,1.2];bake(sc,'p_coffee',22,22,1,11,11,()=>{ell(0,1,7,6,'#7a4628');ell(-1.5,-1,3,2.2,'#b9784a');ell(2,3,1.6,1.2,'rgba(255,255,255,.5)')});
+ BAKE_OL=[INK,1.1];bake(sc,'p_plane',30,20,1,15,10,()=>{cx.fillStyle='#fffdf4';cx.beginPath();cx.moveTo(12,0);cx.lineTo(-11,-7);cx.lineTo(-6,0);cx.lineTo(-11,7);cx.closePath();cx.fill();cx.fillStyle='#d8d2c0';cx.beginPath();cx.moveTo(12,0);cx.lineTo(-6,0);cx.lineTo(-11,7);cx.closePath();cx.fill();cx.strokeStyle='#a9cdf2';cx.lineWidth=.8;cx.beginPath();cx.moveTo(-8,-3);cx.lineTo(6,-1);cx.stroke()});
+ bake(sc,'puddle',60,16,1,30,8,()=>{ell(0,0,26,5.5,'rgba(110,60,30,.85)');ell(-6,-1,10,2.2,'rgba(200,140,90,.6)');ell(10,1,4,1.2,'rgba(255,255,255,.5)')});
+ BAKE_OL=[INK,1.2];bake(sc,'crown',30,22,1,15,18,()=>{cx.fillStyle='#ffcc2a';cx.beginPath();cx.moveTo(-12,2);cx.lineTo(-12,-12);cx.lineTo(-6,-5);cx.lineTo(0,-15);cx.lineTo(6,-5);cx.lineTo(12,-12);cx.lineTo(12,2);cx.closePath();cx.fill();cx.fillStyle='#e39a00';cx.fillRect(-12,-1,24,3);ell(0,-4,2.2,2.2,'#e0364a');ell(-7,-2,1.5,1.5,'#4fa3ff');ell(7,-2,1.5,1.5,'#4fa3ff')});
+ bake(sc,'mk_w',26,26,1,13,13,()=>{ell(0,0,11,11,'#3a2f5b');ell(0,0,9.5,9.5,'#ff4d4d');cx.fillStyle='#fff';cx.font='700 15px Fredoka,sans-serif';cx.textAlign='center';cx.fillText('!',0,5.5)})}
+function soulMonDraw(m,r){const T=m.T;
+ if(m.sc){const sq=m.hit>0?1.12:1;r.spr.setScale(r.bs*m.sc*sq,r.bs*m.sc/sq);r.sh.setScale(T.w*.9/40/RES,1/RES)}else if(m.hit>0)r.spr.setScale(r.bs*1.12,r.bs*.9);else if(r.spr.scaleX!==r.bs)r.spr.setScale(r.bs);
+ if(m.hop>0){m.hop-=1/60;r.spr.y-=Math.sin((m.hop/.35)*Math.PI)*18}
+ if(m.wind>0){if(m.hit<=.07)r.spr.setTint(Math.floor(tAll*14)%2?0xff9a5a:0xffffff);r.ex.setVisible(true).setPosition(m.x,m.y-T.h-18+Math.sin(tAll*20)*2).setScale((1+.25*Math.sin(tAll*25))/RES);r.spr.x+=Math.sin(tAll*60)*1.5}else r.ex.setVisible(false);
+ if(m.hit<=.07&&!(m.wind>0)){if(m.elite)r.spr.setTint(0xffd75a);else if(m.shiny)r.spr.setTint(Phaser.Display.Color.HSVToRGB((tAll*.25)%1,.35,1).color);else if(m.mini&&m.hp<m.max*.4)r.spr.setTint(0xffa0a0)}
+ if(r.cr)r.cr.setPosition(m.x,r.spr.y-r.spr.displayHeight*r.spr.originY+r.spr.displayHeight*.14+Math.sin(tAll*3)*2).setRotation(Math.sin(tAll*2)*.12);
+ if((m.shiny||m.elite)&&Math.random()<.06)V.puff(m.x+R(-T.w/2,T.w/2),m.y-R(0,T.h),m.elite?'#ffe14d':'star',1);
+ if((m.elite||m.mini)&&r.tag)r.tag.setVisible(true)}
+function soulSync(dt){const sc=V.sc;if(!sc)return;
+ for(const h of haz){const r=V.ens(h,()=>({objs:[sc.add.image(h.x,h.y,'puddle').setScale(1/RES).setDepth(9)]}));r.objs[0].setPosition(h.x,h.y+1).setAlpha(Math.min(1,h.l*1.5))}
+ for(const d of drops)if(d.k==='qi'&&Math.random()<.08)V.puff(d.x+R(-8,8),d.y-R(0,14),'star',1);
+ if(!V.bub||!V.bub.scene){V.bub=sc.add.text(0,0,'',{fontFamily:'Fredoka, ui-rounded, sans-serif',fontSize:Math.round(12*RES)+'px',fontStyle:'600',color:'#2a1d2e',backgroundColor:'#ffffff',padding:{x:8*RES,y:5*RES},align:'center',wordWrap:{width:170*RES}}).setOrigin(.5,1).setScale(1/RES).setDepth(44).setVisible(false);V.objs.push(V.bub)}
+ const b=SO.bub;if(b&&!paused){if(SO.bubNew){SO.bubNew=0;V.bub.setText(b.s);V.bub.setScale(.6/RES);sc.tweens.add({targets:V.bub,scale:1/RES,duration:180,ease:'Back.easeOut'})}V.bub.setVisible(true).setPosition(P.x,P.y-(P.rope?96:90)).setAlpha(Math.min(1,b.t*3))}else V.bub.setVisible(false)}
+
 {const sv=load();P=sv;$('#trow').innerHTML=(sv?`<button class="btn hot" id="bc">Continue<small>${(sv.look&&sv.look.name)||(sv.g==='f'?'Sam':'Alex')} · Lv ${sv.lvl} ${JOBN[sv.job]}</small></button>`:'')+`<button class="btn ${sv?'alt':'hot'}" id="bn">New game${sv?'<small>a fresh start</small>':''}</button>`;
  $('#bn').onclick=()=>{sfx('ok');CL=null;if(TOON.maleAdventurer&&TOON.femaleAdventurer)creator('m');else begin(true)};if(sv)$('#bc').onclick=()=>{sfx('ok');begin(false)}}
 $('#title').addEventListener('pointerdown',()=>{if(!started&&!musK&&sndOn)track('title')});
-window.__g={get cx(){return cx},set cx(v){cx=v},get P(){return P},get PQ(){return PQ},PET,get sc(){return V.sc},hitM,basic,get drops(){return drops},mkDrop:(m,o)=>mkDrop(m,o),get mons(){return mons},enter,gain,begin,get map(){return mapId},st,mkItem,TOON,get musK(){return musK},get musEl(){return musEl},scr(x,y){const c=V.sc.cameras.main;return[(x-c.worldView.x)*c.zoom/DPR,(y-c.worldView.y)*c.zoom/DPR]}};
+window.__g={get cx(){return cx},set cx(v){cx=v},get P(){return P},get PQ(){return PQ},PET,get sc(){return V.sc},hitM,basic,get drops(){return drops},mkDrop:(m,o)=>mkDrop(m,o),get mons(){return mons},enter,gain,begin,get map(){return mapId},st,mkItem,TOON,get musK(){return musK},get musEl(){return musEl},soul:{SO,spawnExtra,startRush,startMini,think,ceremony,mondayMemo,act,Q,get haz(){return haz},get eproj(){return eproj},makeElite(m){SO.eliteCd=0;const r=Math.random;Math.random=()=>.05;soulSpawn(m);Math.random=r}},scr(x,y){const c=V.sc.cameras.main;return[(x-c.worldView.x)*c.zoom/DPR,(y-c.worldView.y)*c.zoom/DPR]}};
 }
 </script>
 </body>
