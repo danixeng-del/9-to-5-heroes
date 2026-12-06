@@ -1465,7 +1465,7 @@ const V={sc:null,built:null,objs:[],reg:new Map(),frame:0,ems:{},
   {const AMB={town:[0xffc0d8,0xffffff],lawn:[0xffd0e0,0xb8f08a],lib:[0xffe8b0,0xfff4d6],dorm:[0xd6e2ff,0xffffff],det:[0xfff4d6,0xd0c0ff]}[th]||[0xffffff,0xffffff];
    const up=m.up||0,snow=th==='town';try{const em=sc.add.particles(0,0,'dot',{x:{min:0,max:m.w},y:{min:-20-up,max:snow?-10:GY-40},lifespan:snow?11000:7000,speedX:{min:-14,max:14},speedY:{min:snow?22:th==='lib'||th==='det'?-8:6,max:snow?42:th==='lib'||th==='det'?4:22},scale:{start:(snow?.5:.32)/RES,end:(snow?.4:.18)/RES},alpha:{start:0,end:0,ease:t=>Math.sin(t*Math.PI)},tint:AMB,frequency:snow?40:Math.max(60,22000/m.w*10),quantity:1,blendMode:snow?'NORMAL':'ADD'});
     em.setDepth(15);em.ops.alpha.onUpdate=(p,k,t)=>(snow?.9:.55)*Math.min(1,Math.sin(t*Math.PI)*(snow?3:1));this.add(em);for(let i=0;i<(snow?140:40);i++)em.emitParticle(1)}catch(e){}}
-  musicTh(th)},
+  mood.call(this,sc,th,m,left,vw);musicTh(th)},
  ens(e,mk){let r=this.reg.get(e);if(!r){r=mk();this.reg.set(e,r)}r.seen=this.frame;return r},
  monRec(m){const sc=this.sc,T=m.T,love=P.job==='waiter'&&T.f==='rom',key=monTex(sc,m.t,love),d=MSZ[m.t];
   const spr=sc.add.sprite(m.x,m.y,key,0).setOrigin(d[2]/d[0],d[3]/d[1]).setScale(tScale(key)*(T.boss?1:.92*MS)*(m.t==='zombie'?HS*1.08/MS:1)).setDepth(T.boss?12:10).setAlpha(0);spr.play('a_'+key);spr.anims.setProgress(Math.random());
@@ -1857,6 +1857,34 @@ function soulSync(dt){const sc=V.sc;if(!sc)return;
  for(const d of drops)if(d.k==='qi'&&Math.random()<.08)V.puff(d.x+R(-8,8),d.y-R(0,14),'star',1);
  if(!V.bub||!V.bub.scene){V.bub=sc.add.text(0,0,'',{fontFamily:'Fredoka, ui-rounded, sans-serif',fontSize:Math.round(12*RES)+'px',fontStyle:'600',color:'#2a1d2e',backgroundColor:'#ffffff',padding:{x:8*RES,y:5*RES},align:'center',wordWrap:{width:170*RES}}).setOrigin(.5,1).setScale(1/RES).setDepth(44).setVisible(false);V.objs.push(V.bub)}
  const b=SO.bub;if(b&&!paused){if(SO.bubNew){SO.bubNew=0;V.bub.setText(b.s);V.bub.setScale(.6/RES);sc.tweens.add({targets:V.bub,scale:1/RES,duration:180,ease:'Back.easeOut'})}V.bub.setVisible(true).setPosition(P.x,P.y-(P.rope?66:60)).setAlpha(Math.min(1,b.t*3))}else V.bub.setVisible(false)}
+
+// ----- visual depth: foreground layer and one light per map -----
+const FG={lawn:['bush','grass','bush2'],town:['sbush','fence','sbush'],lib:['books','chair','books2'],dorm:['rail','plant','rail'],det:['desk','papers','desk'],pq:['sbush','fence','sbush']};
+function fgArt(k){cx.filter='blur(1.4px)';const D='#1f3a2a',D2='#2b4d36';
+ const bush=(c1,c2,cap)=>{for(const [x,y,r] of [[-34,-18,22],[0,-28,30],[34,-16,22],[16,-8,18],[-18,-6,18]])ell(x,y,r,r*.85,c1);for(const [x,y,r] of [[-6,-38,10],[22,-26,9]])ell(x,y,r,r*.7,c2);if(cap){for(const [x,y,r] of [[-30,-36,14],[2,-52,18],[32,-32,13]])ell(x,y,r,r*.45,cap)}};
+ switch(k){
+ case 'bush':bush(D,D2);ell(-20,-30,3,3,'#e86a8a');ell(26,-22,3,3,'#f2d14a');break;
+ case 'bush2':bush('#244530','#30573c');break;
+ case 'grass':cx.fillStyle=D;for(let i=-40;i<=40;i+=6){cx.beginPath();cx.moveTo(i-3,0);cx.quadraticCurveTo(i+R(-6,6),-30-Math.abs(Math.sin(i))*26,i+R(-2,8),-44-Math.abs(Math.sin(i*3))*20);cx.lineTo(i+3,0);cx.fill()}break;
+ case 'sbush':bush('#1e2c48','#2a3a5c','#dfe8f7');break;
+ case 'fence':cx.fillStyle='#2a2238';for(const x of [-40,0,40]){cx.fillRect(x-4,-52,8,52);ell(x,-54,6,6,'#e6eefa')}cx.fillRect(-46,-40,92,6);cx.fillRect(-46,-22,92,6);ell(0,-44,48,3,'#e6eefa');break;
+ case 'books':case 'books2':{const C=['#3a1f1a','#2f2a40','#40281a','#24303a'];let y=0;for(let i=0;i<(k==='books'?5:3);i++){const w=R(56,80);cx.fillStyle=C[i%4];rr(-w/2+R(-6,6),y-12,w,12,2);cx.fill();y-=12}break}
+ case 'chair':cx.fillStyle='#2e1c14';cx.fillRect(-26,-64,8,64);cx.fillRect(18,-64,8,64);cx.fillRect(-26,-64,52,10);cx.fillRect(-26,-44,52,6);break;
+ case 'rail':cx.fillStyle='#1c1a30';cx.fillRect(-60,-46,120,6);for(let x=-56;x<=56;x+=14)cx.fillRect(x-2,-46,4,46);break;
+ case 'plant':cx.fillStyle='#2a1c26';rr(-16,-22,32,22,4);cx.fill();cx.fillStyle='#1f3a2a';for(const a of [-1.2,-.7,-.2,.3,.8,1.2]){cx.save();cx.translate(0,-22);cx.rotate(a);cx.beginPath();cx.ellipse(0,-22,7,22,0,0,7);cx.fill();cx.restore()}break;
+ case 'desk':cx.fillStyle='#1e1428';cx.fillRect(-50,-50,100,10);cx.fillRect(-46,-40,8,40);cx.fillRect(38,-40,8,40);break;
+ case 'papers':cx.fillStyle='#3a3450';for(let i=0;i<6;i++){cx.save();cx.translate(R(-8,8),-i*6);cx.rotate(R(-.1,.1));cx.fillRect(-24,-6,48,6);cx.restore()}break}
+ cx.filter='none'}
+const LIGHT={lawn:{add:[[0,0,.85,'255,236,170',.28]],vig:'70,90,140',v:.32},town:{add:[[1,0,.7,'170,200,255',.35],[.5,1,.8,'255,190,120',.18]],vig:'20,18,50',v:.55},
+ lib:{add:[[.5,0,.75,'255,200,120',.24]],vig:'50,25,10',v:.55},dorm:{add:[[0,.6,.7,'255,80,170',.2],[1,.4,.7,'80,200,255',.2]],vig:'30,20,70',v:.5},det:{add:[[.5,0,.8,'200,255,220',.28]],vig:'30,10,40',v:.6},pq:{add:[[1,0,.7,'170,200,255',.3]],vig:'20,18,50',v:.45}};
+function mood(sc,th,m,left,vw){const L=LIGHT[mapId==='pq'?'pq':th],F=FG[mapId==='pq'?'pq':th];
+ if(F){let seed=0;for(const ch of mapId)seed=(seed*31+ch.charCodeAt(0))%9973;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;seed=seed||7;
+  const sf=1.3;for(let x=120;x<m.w*sf+vw;x+=380+rnd()*320){const k=F[Math.floor(rnd()*F.length)];bake(sc,'fg_'+k,140,90,1,70,84,()=>fgArt(k));
+   this.add(sc.add.image(x,GY+46,'fg_'+k).setOrigin(.5,84/90).setScale((.9+rnd()*.35)/RES).setScrollFactor(sf,1).setDepth(28).setAlpha(.94).setFlipX(rnd()<.5))}}
+ if(L){const W=480,H=360;bake(sc,'lt_'+th,W,H,1,0,0,()=>{for(const [fx,fy,r,c,a] of L.add){const g=cx.createRadialGradient(fx*W,fy*H,0,fx*W,fy*H,r*W);g.addColorStop(0,`rgba(${c},${a})`);g.addColorStop(1,`rgba(${c},0)`);cx.fillStyle=g;cx.fillRect(0,0,W,H)}},1);
+  bake(sc,'vg_'+th,W,H,1,0,0,()=>{cx.fillStyle='#fff';cx.fillRect(0,0,W,H);const g=cx.createRadialGradient(W/2,H*.45,H*.35,W/2,H*.45,W*.62);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(1,`rgba(${L.vig},${L.v})`);cx.fillStyle=g;cx.fillRect(0,0,W,H)},1);
+  this.add(sc.add.image(left-24,0,'lt_'+th).setOrigin(0).setDisplaySize(vw+48,WH).setScrollFactor(0,0).setDepth(30).setBlendMode(Phaser.BlendModes.ADD));
+  this.add(sc.add.image(left-24,0,'vg_'+th).setOrigin(0).setDisplaySize(vw+48,WH).setScrollFactor(0,0).setDepth(30.5).setBlendMode(Phaser.BlendModes.MULTIPLY))}}
 
 {const sv=load();P=sv;$('#trow').innerHTML=(sv?`<button class="btn hot" id="bc">Continue<small>${(sv.look&&sv.look.name)||(sv.g==='f'?'Sam':'Alex')} · Lv ${sv.lvl} ${JOBN[sv.job]}</small></button>`:'')+`<button class="btn ${sv?'alt':'hot'}" id="bn">New game${sv?'<small>a fresh start</small>':''}</button>`;
  $('#bn').onclick=()=>{sfx('ok');CL=null;if(TOON.maleAdventurer&&TOON.femaleAdventurer)creator('m');else begin(true)};if(sv)$('#bc').onclick=()=>{sfx('ok');begin(false)}}
